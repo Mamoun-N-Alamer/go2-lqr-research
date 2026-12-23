@@ -1,0 +1,27 @@
+# Local Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.env
+.env.*
+!.env.example
+
+# Third-party checkouts (do not commit their contents)
+unitree_mujoco/
+unitree_sdk2_python/
+cyclonedds/
+
+# Editor and generated files
+.vscode/
+.idea/
+*.asv
+*.slxc
+slprj/
+build/
+dist/
+
+# Local raw logs; commit documented summaries and approved small datasets
+experiments/raw/
