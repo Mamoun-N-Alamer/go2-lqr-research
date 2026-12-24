@@ -19,6 +19,13 @@ class TestJointPD(unittest.TestCase):
         np.testing.assert_allclose(requested, [30, -30])
         np.testing.assert_allclose(torque, [6, -7])
 
+    def test_feedforward_is_added_before_clipping(self):
+        requested, torque = joint_pd([0, 0], [0, 0], [0, 1], 10, 1, [-5, -5], [5, 5], [3, -20])
+        np.testing.assert_allclose(requested, [3, -10])
+        np.testing.assert_allclose(torque, [3, -5])
+        with self.assertRaises(ValueError):
+            joint_pd([0], [0], [0], 1, 1, [-1], [1], [0, 0])
+
     def test_invalid_input(self):
         for args in (([float("nan")], [0], [0], 1, 1, [-1], [1]),
                      ([0], [0, 0], [0], 1, 1, [-1], [1]),
