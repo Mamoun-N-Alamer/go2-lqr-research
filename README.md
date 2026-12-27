@@ -1,39 +1,195 @@
 # Go2 LQR Research
 
-A collaborative research project investigating model-based optimal control and disturbance rejection on the Unitree Go2 quadruped, with simulation-first development and eventual supervised hardware validation.
+A collaborative mechatronics research project on **standing stabilization and disturbance rejection in the Unitree Go2 quadruped**. We are comparing joint PD control with model-based optimal control (LQR), using MuJoCo before any supervised hardware experiments.
 
-## Research objectives
+**Current phase:** Simulation-only controller development. The first closed-loop LQR prototype is working; contact-aware control, gain tuning, robustness studies and state estimation remain open.
 
-- Derive a rigid-body model and a linearized standing-equilibrium state-space model.
-- Establish a joint-PD baseline; design continuous-time and discrete-time LQR controllers.
-- Allocate feasible foot contact forces and map them to joint torques.
-- Evaluate posture tracking, disturbance rejection, model uncertainty and control effort.
-- Progress to supervised physical experiments only after simulation and safety validation.
+## Team
 
-The research question and novelty are provisional pending literature review and supervisor approval. No controller or hardware result is claimed yet.
+- [Mamoun Al Amer](https://github.com/Mamoun-N-Alamer) — simulation integration, telemetry, LQR implementation and experimental validation.
+- [Noor](https://github.com/nhabash4) — mathematical standing model, PD baseline, tuning and disturbance test bench.
+
+AI-assisted development is acknowledged separately in [AI assistance and research accountability](docs/ai-assistance.md). The two people above are the human project contributors.
+
+## Repository branches
+
+All branches have different purposes. The README is shared across them; switch to the relevant branch before running a command listed below.
+
+| Branch | Purpose | Current status |
+| --- | --- | --- |
+| [`main`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/main) | Shared foundation: project setup, SDK2 read-only telemetry, roadmap | Stable foundation; controller pull requests remain separate |
+| [`feature/pd-standing-baseline`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/pd-standing-baseline) | Joint PD and gravity compensation, 500 Hz simulation, gain tuning, repeatable pushes and payload/delay tests | Baseline implemented; 36 reference cases, 18 tests reported |
+| [`feature/standing-model`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/standing-model) | Rigid and planted-feet models, 12-state A/B/C/D matrices, stability and LQR analysis, MATLAB export | Python model validated; 20 tests reported; MATLAB execution pending |
+| [`feature/lqr-standing-prototype`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/lqr-standing-prototype) | Integration of the PD bench and mathematical model with discrete LQR, constrained foot-force allocation and MuJoCo motor commands | First prototype tested; 38 combined tests passed in headless validation; comparison reproduced on a second laptop |
+
+The LQR integration branch contains both feature branches so we can compare controllers on the same test bench. It has not been merged into `main`.
+
+## 1. Clone and set up (Ubuntu)
+
+For a fresh installation:
+
+```bash
+cd ~
+git clone https://github.com/Mamoun-N-Alamer/go2-lqr-research.git
+cd go2-lqr-research
+git fetch origin
+git branch -a
+
+# Install the shared simulator and a reproducible Python environment.
+git clone https://github.com/unitreerobotics/unitree_mujoco.git
+git -C unitree_mujoco switch --detach 1eb6642
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install mujoco==3.17.0 numpy==2.2.6 scipy==1.15.3 matplotlib==3.10.9
+```
+
+Use your existing working environment and Unitree checkout if already installed; do not clone over them or replace their versions without checking. See [setup and optional SDK2/DDS instructions](docs/setup.md). The standalone PD, model and LQR experiments do not require DDS or a physical robot.
+
+For an existing clone:
+
+```bash
+cd ~/go2-lqr-research
+git status
+git fetch origin
+git branch -a
+source .venv/bin/activate
+```
+
+Commit or stash local edits before switching branches. Use the detached checkouts below to inspect or reproduce a branch without changing its history. For development use a local feature branch instead (see [contributing](CONTRIBUTING.md)).
+
+## 2. Run each branch
+
+### Main — read-only simulation telemetry
+
+```bash
+git switch main
+git pull --ff-only
+python3 -m unittest discover -s tests -v
+```
+
+See [simulation setup](docs/setup.md) and [telemetry instructions](simulation/README.md) for the loopback-only SDK2 demonstration and sensor capture. Seven telemetry unit tests exist on this branch. Complete the optional SDK2/DDS setup before live simulation telemetry.
+
+### PD baseline — joint control and disturbance rejection
+
+```bash
+git switch --detach origin/feature/pd-standing-baseline
+python3 -m unittest discover -s tests -v
+
+# Standing benchmark with gravity feedforward and a new CSV per run.
+python3 -m simulation.pd_standing --viewer --gravity-compensation --duration 15 --csv "experiments/raw/pd_$(date +%Y%m%d_%H%M%S).csv"
+
+# 60 N sideways push for 0.1 s.
+python3 -m simulation.push_test --viewer --controller pd+gravity --direction left --force 60 --slow 3
+
+# Repeat with delay and an unknown payload.
+python3 -m simulation.push_test --viewer --controller pd+gravity --direction backward --force 60 --delay-ms 10 --payload 5 --payload-x -0.15
+
+# Gain search, without the viewer.
+python3 -m simulation.pd_tuning --no-view
+```
+
+Read [controller documentation](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/feature/pd-standing-baseline/controllers/README.md) and the [36-case PD reference results](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/feature/pd-standing-baseline/experiments/pd_baseline_results.md). Baseline gains: Kp = 80 N·m/rad and Kd = 2 N·m·s/rad. Close the viewer at the end of each push test to print its results.
+
+### Standing model — mathematics and MATLAB
+
+```bash
+git switch --detach origin/feature/standing-model
+python3 -m unittest discover -s tests -v
+python3 -m models.go2_params
+python3 -m models.standing_model
+python3 -m models.standing_analysis
+```
+
+Read [Noor's standing model report](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/feature/standing-model/models/standing_model_report.md) and [initial progress notes](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/feature/standing-model/docs/progress.md). The four model combinations use rigid or planted legs and body-wrench or foot-force inputs. The planted body-wrench model has 12 states, 6 inputs, and 30 sensor outputs.
+
+MATLAB, from the repository root on this branch:
+
+```matlab
+addpath('matlab');
+sys = standing_model('wrench', 'planted');
+size(sys.A)
+size(sys.B)
+eig(sys.A)
+```
+
+The MATLAB implementation is still awaiting validation in MATLAB; the Python model was checked against the pinned-feet simulator equations.
+
+### LQR prototype — full-state controller in MuJoCo
+
+```bash
+git switch --detach origin/feature/lqr-standing-prototype
+python3 -m unittest discover -s tests -v
+
+# Stand for six simulated seconds.
+python3 -m simulation.lqr_standing --viewer
+
+# Matched disturbance tests.
+python3 -m simulation.lqr_standing --viewer --force 60 --direction left --slow 3
+python3 -m simulation.lqr_standing --viewer --force 60 --direction left --delay-ms 10 --slow 3
+
+# Headless comparison of PD + gravity and LQR.
+python3 -m simulation.lqr_compare
+```
+
+See the [LQR prototype guide](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/feature/lqr-standing-prototype/docs/lqr-prototype.md) for the implementation, benchmark and limitations.
+
+## 3. Controller architecture
+
+```mermaid
+flowchart TD
+    State["Simulated body state"] --> LQR["Discrete LQR: u = -Kx"]
+    LQR --> Wrench["Nominal gravity support + desired wrench"]
+    Wrench --> Allocate["Constrained four-foot force allocation"]
+    Allocate --> Torque["Joint torque mapping"]
+    Torque --> Sim["MuJoCo Go2: 12 motors"]
+    Sim --> State
+```
+
+PD is the independent joint-space reference controller. The prototype LQR uses a body-wrench model, friction and unilateral-force constraints, and torque limits to map desired body motion to the twelve motors. The simulated controller currently assumes four planted feet and reads ideal body state rather than estimating it.
+
+## 4. Preliminary results
+
+Matched tests: unloaded robot, 60 N push for 0.1 s, 2 ms sample step, 10 ms assumed actuator-command delay.
+
+| Push direction | PD + gravity peak tilt | LQR peak tilt |
+| --- | ---: | ---: |
+| Left | 2.823° | 0.436° |
+| Forward | 1.803° | 0.381° |
+| Backward | 2.114° | 0.359° |
+
+No fall or persistent rattling was reported in these cases. The LQR tilt stayed within the 1° recovery band; a recovery metric of zero does not imply all states recover instantaneously. In some runs only two or three feet were detected in contact; contact loss and ideal state feedback are important limitations. Control effort varied by case and was not always lower for LQR. These are simulation results, not hardware measurements or a general superiority claim.
+
+## 5. Research roadmap
+
+- [x] Read-only simulation telemetry and initial environment.
+- [x] PD standing baseline, gravity compensation and repeatable test bench.
+- [x] Standing state-space model and Python validation.
+- [x] Initial discrete LQR and constrained foot-force mapping in MuJoCo.
+- [x] Preliminary PD vs LQR comparison, independently reproduced.
+- [ ] MATLAB model validation and LQR gain tuning.
+- [ ] Contact-aware force allocation and lifted-foot recovery.
+- [ ] State estimation from IMU and joint encoders.
+- [ ] Broader delay, payload, friction and model-error experiments.
+- [ ] Literature review, research-gap confirmation and supervisor approval.
+- [ ] Supervised hardware commissioning, after simulation safety review.
 
 ## Project structure
 
 | Directory | Purpose |
-|---|---|
-| `controllers/` | Baseline and optimal controllers |
-| `models/` | Kinematics, dynamics and state-space models |
-| `simulation/` | MuJoCo integration and experiments |
-| `matlab/` | MATLAB/Simulink analysis |
-| `experiments/` | Protocols, results and reproducibility records |
+| --- | --- |
+| `controllers/` | PD and optimal-control implementations |
+| `models/` | Kinematics, dynamics and state-space model |
+| `simulation/` | MuJoCo integration, telemetry and tests of disturbances |
+| `matlab/` | MATLAB model and exported data |
+| `experiments/` | Reproducible protocols and result summaries |
 | `tests/` | Unit and integration tests |
-| `docs/` | Setup, conventions and roadmap |
+| `docs/` | Setup, conventions, roadmap and reports |
 | `research/` | Literature review and paper planning |
 
-## Getting started
+Some files are specific to the feature branch where they were developed. Raw logs, virtual environments and vendor checkouts are intentionally ignored by Git.
 
-See [simulation setup](docs/setup.md), [research roadmap](docs/roadmap.md) and [contributing guide](CONTRIBUTING.md).
+## Collaboration and safety
 
-## Current milestone
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before pushing changes and the [research roadmap](docs/roadmap.md).
 
-- [ ] Both collaborators reproduce the official Go2 standing demo in simulation.
-- [ ] Log and verify joint/IMU feedback.
-- [ ] Derive and verify the standing model.
-- [ ] Design and evaluate the LQR baseline.
-
-Keep this repository private until the team and university agree on publication.
+All development is simulation-only until an explicit, reviewed commissioning plan is approved. Keep the physical robot disconnected when running these scripts. Do not publish unapproved research data or claim novelty before the literature review and supervisor approval.

@@ -1,29 +1,42 @@
-# How to run (no Claude needed)
+# How to run the standing model
 
-Open a terminal on the desktop and run:
+From the repository directory (adapt the path if you cloned it elsewhere):
 
-    cd ~/Desktop/go2-lqr-research
+```bash
+cd ~/go2-lqr-research
+source .venv/bin/activate
+git fetch origin
+git switch --detach origin/feature/standing-model
+```
 
-## Open the Go2 in MuJoCo (simulation only)
+For a fresh clone and environment installation, see [setup](docs/setup.md).
 
-    .venv/bin/python -m mujoco.viewer --mjcf=unitree_mujoco/unitree_robots/go2/scene.xml
+## Open the passive Go2 scene (simulation only)
 
-The robot collapses because no controller drives the motors. Space pauses; close the window to quit.
+```bash
+python3 -m mujoco.viewer --mjcf=unitree_mujoco/unitree_robots/go2/scene.xml
+```
 
-## Run the tests
+Without a motor controller the robot can collapse. This is the passive scene, not the PD or LQR controller.
 
-    .venv/bin/python -m unittest discover -s tests -v
+## Run tests and reproduce the model
 
-## Reproduce the model results
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m models.go2_params
+python3 -m models.standing_model
+python3 -m models.standing_analysis
+```
 
-    .venv/bin/python -m models.standing_analysis
+The standing-model branch has 20 unit and integration tests reported passing. The model analysis prints equilibrium, inertia, eigenvalues, controllability, observability and a trial LQR result.
 
-## Notes
+## MATLAB
 
-- What has been done so far: docs/progress.md. Plan for the modelling work: docs/standing-model-plan.md.
-- Do not move or rename this folder: .venv stores its full path. If you must, delete .venv and recreate it:
+In MATLAB, set the project root as the current folder:
 
-      python3 -m venv --without-pip .venv
-      curl -fsS https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py
-      .venv/bin/python /tmp/get-pip.py
-      .venv/bin/python -m pip install mujoco==3.17.0 numpy==2.2.6 scipy==1.15.3 matplotlib==3.10.9
+```matlab
+addpath('matlab');
+sys = standing_model('wrench','planted');
+```
+
+The MATLAB implementation has not yet been run in MATLAB. See [model report](models/standing_model_report.md), [initial progress notes](docs/progress.md) and [repository README](README.md). To run the nonlinear closed-loop LQR, switch to the LQR integration branch as described in the README.
