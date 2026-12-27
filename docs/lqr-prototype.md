@@ -89,3 +89,15 @@ Critical limitations:
   full-model viewer run, or physical hardware tests have been performed.
 - For research, sweep disturbances and delay, add matched-height comparisons,
   plot full trajectories and account for loss of contact. Do not claim novelty.
+
+## Robustness benchmark extension (2026-12-27)
+
+Run `python3 -m simulation.lqr_robustness` for four matched scenario pairs
+(unloaded 10 ms, unloaded 20 ms, unknown centered payload, unknown rear payload).
+Use `--csv` to save full metrics and `--full` for an optional wider exploratory
+sweep. See [results and protocol](../experiments/lqr_robustness_results.md).
+
+The shared bench now reports contact count/loss for both controllers, absolute
+nominal-height error, final roll/pitch, and incomplete-run status. Controller
+gains and allocation law were not changed. The new results show steady-state
+height/pitch error under unknown loads, motivating an LQI prototype.

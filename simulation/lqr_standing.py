@@ -34,7 +34,6 @@ class WrenchLQR:
         self.constrained_steps = 0
         self.max_wrench_error = 0.0
         self.max_torque_fraction = 0.0
-        self.min_contacts = 4
 
     def point(self):
         R = self.data.xmat[self.trunk].reshape(3, 3)
@@ -67,23 +66,13 @@ class WrenchLQR:
         torque = np.clip(result.torques, self.lower, self.upper)
         self.max_torque_fraction = max(self.max_torque_fraction,
                                       float(np.max(np.abs(torque)/self.upper)))
-        foot_ids = {self.model.geom(f).id for f in FEET}
-        contacts = set()
-        for c in self.data.contact:
-            a, b = int(c.geom1), int(c.geom2)
-            if a in foot_ids and self.model.geom_bodyid[b] == 0:
-                contacts.add(a)
-            if b in foot_ids and self.model.geom_bodyid[a] == 0:
-                contacts.add(b)
-        self.min_contacts = min(self.min_contacts, len(contacts))
         return result.torques, torque
 
     def diagnostics(self):
         return {"lqr_radius": float(self.radius),
                 "allocation_constrained_steps": self.constrained_steps,
                 "max_scaled_wrench_error": self.max_wrench_error,
-                "max_torque_fraction": self.max_torque_fraction,
-                "minimum_foot_contacts": self.min_contacts}
+                "max_torque_fraction": self.max_torque_fraction}
 
 
 def main():

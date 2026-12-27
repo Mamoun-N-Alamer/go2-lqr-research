@@ -56,6 +56,11 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
     start, end = round(SETTLE / DT), round((SETTLE + PUSH) / DT)
 
     before = None
+    nominal_z = float(data.qpos[base+2])
+    expected_steps = round((SETTLE + observe) / DT)
+    steps = observed_steps = 0
+    min_contacts = post_min_contacts = 4
+    contact_loss_steps = post_contact_loss_steps = 0
     peak = last_outside = tilt_squared = effort = 0.0
     speed = deque(maxlen=round(0.5 / DT))
     fell, saturated = False, 0
@@ -64,8 +69,10 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
     with launch_passive(model, data) if show else nullcontext() as viewer:
         if show:  # draw the push as an arrow
             viewer.opt.flags[mujoco.mjtVisFlag.mjVIS_PERTFORCE] = True
-        for i in range(round((SETTLE + observe) / DT)):
+        for i in range(expected_steps):
             clock = time.monotonic()
+            if show and not viewer.is_running():
+                break
             rpy = np.degrees(quaternion_to_rpy(data.qpos[base + 3:base + 7]))
             if i == start:
                 before = rpy, data.qpos[base:base + 2].copy(), feet_xy(data), float(data.qpos[base+2])
@@ -77,8 +84,7 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
                     last_outside = (i + 1 - start) * DT
             if data.qpos[base + 2] < 0.12 or np.abs(rpy[:2]).max() > 40:
                 fell = True
-                if not show:
-                    break
+                break
             if controller is None:
                 requested, torque = joint_pd(data.qpos[qadr], data.qvel[vadr], q_ref,
                                              kp, kd, lower, upper, feedforward)
@@ -92,7 +98,16 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
             elif i == end:  # afterwards leave it alone, so mouse pushes work
                 data.xfrc_applied[trunk, :3] = 0
             mujoco.mj_step(model, data)
+            steps += 1
+            # The contact list is from the dynamics evaluation of this step.
+            # Count geometry contacts identically for PD and LQR, not force estimates.
+            contacts = foot_contact_count(model, data)
+            min_contacts = min(min_contacts, contacts)
+            contact_loss_steps += int(contacts < 4)
             if i >= start:
+                observed_steps += 1
+                post_min_contacts = min(post_min_contacts, contacts)
+                post_contact_loss_steps += int(contacts < 4)
                 effort += np.sum(data.ctrl[act] ** 2) * DT
             speed.append(np.mean(data.qvel[vadr] ** 2))
             if show:
@@ -102,17 +117,35 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
                 time.sleep(max(0.0, DT * slow - (time.monotonic() - clock)))
         while show and viewer.is_running():  # keep the final pose on screen
             time.sleep(0.05)
-    rattling = not fell and math.sqrt(np.mean(speed)) > RATTLE
-    result = {"fell": fell, "rattling": rattling, "failed": fell or rattling,
-              "peak_deg": peak, "saturated": saturated}
+    final_rpy = np.degrees(quaternion_to_rpy(data.qpos[base+3:base+7]))
+    fell = bool(fell or data.qpos[base+2] < 0.12 or np.abs(final_rpy[:2]).max() > 40)
+    completed = steps == expected_steps and not fell
+    rattling = bool(completed and speed and math.sqrt(np.mean(speed)) > RATTLE)
+    result = {"fell": fell, "rattling": rattling,
+              "failed": fell or rattling or not completed,
+              "completed": completed,
+              "stop_reason": "fall" if fell else ("complete" if completed else "viewer_closed"),
+              "observed_time_s": observed_steps * DT,
+              "peak_deg": peak, "saturated": saturated,
+              "nominal_base_z_m": nominal_z,
+              "final_base_z_m": float(data.qpos[base+2]),
+              "final_height_error_mm": 1000*(float(data.qpos[base+2])-nominal_z),
+              "final_roll_deg": float(final_rpy[0]),
+              "final_pitch_deg": float(final_rpy[1]),
+              "minimum_foot_contacts": min_contacts if steps else None,
+              "contact_loss_s": contact_loss_steps*DT,
+              "postpush_minimum_foot_contacts": post_min_contacts if observed_steps else None,
+              "postpush_contact_loss_s": post_contact_loss_steps*DT}
     if before is not None:
         settled = not result["failed"] and last_outside < observe - DT
         result |= {
             "recovery_s": last_outside if settled else math.inf,
             "prepush_base_z_m": before[3],
-            "final_base_z_m": float(data.qpos[base+2]),
+            "prepush_height_error_mm": 1000*(before[3]-nominal_z),
+            "prepush_roll_deg": float(before[0][0]),
+            "prepush_pitch_deg": float(before[0][1]),
             # Roll and pitch together, relative to the pose before the push.
-            "tilt_rms_deg": math.sqrt(tilt_squared / observe),
+            "tilt_rms_deg": math.sqrt(tilt_squared / (observed_steps*DT)) if observed_steps else math.nan,
             "effort": effort,  # integral of the summed squared torques, (N m)^2 s
             "yaw_deg": abs(quaternion_to_rpy(data.qpos[base + 3:base + 7])[2]
                            - math.radians(before[0][2])) * 180 / math.pi,
@@ -120,8 +153,22 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
             "foot_slip_mm": 1000 * np.linalg.norm(feet_xy(data) - before[2], axis=1).max(),
         }
     if controller is not None:
-        result.update(controller.diagnostics())
+        result.update({k: v for k, v in controller.diagnostics().items()
+                       if k not in result})
     return result
+
+
+def foot_contact_count(model, data):
+    """Number of feet with detected world-geometry contact (not load-bearing force)."""
+    foot_ids = {model.geom(f).id for f in FEET}
+    contacts = set()
+    for c in data.contact:
+        a, b = int(c.geom1), int(c.geom2)
+        if a in foot_ids and model.geom_bodyid[b] == 0:
+            contacts.add(a)
+        if b in foot_ids and model.geom_bodyid[a] == 0:
+            contacts.add(b)
+    return len(contacts)
 
 
 def feet_xy(data):
@@ -159,10 +206,12 @@ def largest_push(model, gravity, direction, step=20.0, max_force=600.0, **option
 
 
 def describe(result):
-    if "recovery_s" not in result:
-        return "stopped before the push"
     if result["fell"]:
         return f"FELL       (motor limit reached {result['saturated']} times)"
+    if not result.get("completed", True):
+        return f"INCOMPLETE ({result.get('stop_reason', 'unknown')})"
+    if "recovery_s" not in result:
+        return "stopped before the push"
     if result["rattling"]:
         return (f"RATTLING   (still shaking at the end, body shift "
                 f"{result['body_shift_mm']:.0f} mm, motor limit {result['saturated']})")
