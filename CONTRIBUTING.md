@@ -1,6 +1,6 @@
 # Collaboration workflow
 
-Human project contributors: Mamoun Al Amer ([GitHub](https://github.com/Mamoun-N-Alamer)) and Noor ([GitHub](https://github.com/nhabash4)). See [AI assistance and research accountability](docs/ai-assistance.md) for tool-use disclosure.
+Human project contributors: Mamoun Al Amer ([GitHub](https://github.com/Mamoun-N-Alamer)) and Noor ([GitHub](https://github.com/nhabash4)).
 
 ## Inspect or update existing work
 
@@ -36,7 +36,7 @@ Use `git pull --ff-only` to update a tracking branch when the working tree is cl
 ## Research and attribution
 
 - Set your own Git user name and email; commit under your own identity.
-- Do not add automated AI co-author trailers to new commits unless both team members agree. Document AI assistance separately, in accordance with institutional requirements; disclose substantial AI use accurately.
+- Add co-author trailers only with both team members' agreement. Document significant external assistance as required by the institution.
 - Review generated code and independently verify claims and results. Document SI units, frames, sample time, assumptions, dependency versions and experimental conditions.
 - Include tests or a reproducible experiment with controller changes. Report negative results and limitations, not only successful trials.
 - Do not commit credentials, large raw logs, private recordings, vendor checkouts or unapproved research data. Do not publish results before supervisor approval.
