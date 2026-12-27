@@ -37,3 +37,8 @@ See [simulation setup](docs/setup.md), [research roadmap](docs/roadmap.md) and [
 - [ ] Design and evaluate the LQR baseline.
 
 Keep this repository private until the team and university agree on publication.
+
+## LQR integration prototype (simulation only)
+
+See [the LQR prototype guide](docs/lqr-prototype.md) for the first wrench-to-joint
+controller, run commands, preliminary tests, and limitations.
