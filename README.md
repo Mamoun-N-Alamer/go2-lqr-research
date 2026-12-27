@@ -9,8 +9,6 @@ A collaborative mechatronics research project on **standing stabilization and di
 - [Mamoun Al Amer](https://github.com/Mamoun-N-Alamer) — simulation integration, telemetry, LQR implementation and experimental validation.
 - [Noor](https://github.com/nhabash4) — mathematical standing model, PD baseline, tuning and disturbance test bench.
 
-AI-assisted development is acknowledged separately in [AI assistance and research accountability](docs/ai-assistance.md). The two people above are the human project contributors.
-
 ## Repository branches
 
 All branches have different purposes. The README is shared across them; switch to the relevant branch before running a command listed below.
