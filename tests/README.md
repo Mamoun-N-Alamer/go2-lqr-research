@@ -17,3 +17,4 @@ Unit tests for kinematics, dimensions, state estimation, numerical linearization
 - `test_push_limit.py`: the push search and both limits in experiment 6, using made-up runs.
 - `test_gain_tuning.py`: the tuning rule, the LQR weight changes and the separation of tuning and unseen cases in experiment 7.
 - `test_tuned_heatmap.py`: the before and after comparison of the tuned gains, using made-up cases.
+- `test_lqr_v2.py` (TEST, not approved, can be removed): force plan with lifted feet, position relative to the feet, and a strong forward push with LQR version 2.
