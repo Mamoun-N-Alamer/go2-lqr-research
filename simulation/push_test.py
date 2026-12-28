@@ -38,10 +38,11 @@ CONTROLLERS = {"pd": False, "pd+gravity": True}  # name: gravity compensation
 
 
 def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
-         observe=OBSERVE, show=False, slow=1.0, controller_factory=None):
+         observe=OBSERVE, show=False, slow=1.0, controller_factory=None, trace=None):
     """Simulate one push and return its metrics; optionally show it.
 
     delay: time in s between measuring the joints and applying the torque.
+    trace: optional callback receiving one record after each integrated step.
     """
     data = mujoco.MjData(model)
     act, qadr, vadr, base = get_layout(mujoco, model)
@@ -102,6 +103,18 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
             # The contact list is from the dynamics evaluation of this step.
             # Count geometry contacts identically for PD and LQR, not force estimates.
             contacts = foot_contact_count(model, data)
+            if trace is not None:
+                angles = np.degrees(quaternion_to_rpy(data.qpos[base+3:base+7]))
+                tau = data.ctrl[act].copy()
+                trace(dict(time_s=(i+1-start)*DT,
+                           roll_deg=float(angles[0]), pitch_deg=float(angles[1]),
+                           yaw_deg=float(angles[2]), base_z_m=float(data.qpos[base+2]),
+                           height_error_mm=1000*(float(data.qpos[base+2])-nominal_z),
+                           relative_roll_deg=float(angles[0]-before[0][0]) if before else float("nan"),
+                           relative_pitch_deg=float(angles[1]-before[0][1]) if before else float("nan"),
+                           contacts=contacts, applied_torque_squared_Nm2=float(tau@tau),
+                           force_x_N=float(data.xfrc_applied[trunk,0]),
+                           force_y_N=float(data.xfrc_applied[trunk,1])))
             min_contacts = min(min_contacts, contacts)
             contact_loss_steps += int(contacts < 4)
             if i >= start:

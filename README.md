@@ -2,12 +2,12 @@
 
 A collaborative mechatronics research project on **standing stabilization and disturbance rejection in the Unitree Go2 quadruped**. We are comparing joint PD control with model-based optimal control (LQR), using MuJoCo before any supervised hardware experiments.
 
-**Current phase:** Simulation-only controller development. The first closed-loop LQR prototype is working; contact-aware control, gain tuning, robustness studies and state estimation remain open.
+**Current phase:** Simulation-only controller development. The first closed-loop LQR prototype is working. This branch freezes the baseline and documents experimental analysis, with four additional studies assigned for completion.
 
 ## Team
 
 - [Mamoun Al Amer](https://github.com/Mamoun-N-Alamer) — simulation integration, telemetry, LQR implementation and experimental validation.
-- [Noor](https://github.com/nhabash4) — mathematical standing model, PD baseline, tuning and disturbance test bench.
+- [Noor Habash](https://github.com/nhabash4) — mathematical standing model, PD baseline, tuning and disturbance test bench.
 
 ## Repository branches
 
@@ -19,6 +19,8 @@ All branches have different purposes. The README is shared across them; switch t
 | [`feature/pd-standing-baseline`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/pd-standing-baseline) | Joint PD and gravity compensation, 500 Hz simulation, gain tuning, repeatable pushes and payload/delay tests | Baseline implemented; 36 reference cases, 18 tests reported |
 | [`feature/standing-model`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/standing-model) | Rigid and planted-feet models, 12-state A/B/C/D matrices, stability and LQR analysis, MATLAB export | Python model validated; 20 tests reported; MATLAB execution pending |
 | [`feature/lqr-standing-prototype`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/lqr-standing-prototype) | Integration of the PD bench and mathematical model with discrete LQR, constrained foot-force allocation and MuJoCo motor commands | First prototype tested; 38 combined tests passed in headless validation; comparison reproduced on a second laptop |
+
+| [`feature/research-experiments`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/research-experiments) | Shared PD/LQR research analysis, trace export, MATLAB figures and experiment handoff | Experiments 1–4 analyzed; 5–8 pending |
 
 The LQR integration branch contains both feature branches so we can compare controllers on the same test bench. It has not been merged into `main`.
 
@@ -130,6 +132,35 @@ python3 -m simulation.lqr_compare
 ```
 
 See the [LQR prototype guide](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/feature/lqr-standing-prototype/docs/lqr-prototype.md) for the implementation, benchmark and limitations.
+
+### Research experiments — shared MATLAB analysis
+
+Use the new branch for the project presentation and paper. Baseline controllers are unchanged; an optional trace callback records post-step simulation samples.
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch feature/research-experiments
+git pull --ff-only
+source .venv/bin/activate
+mkdir -p results
+if [ ! -f results/robustness_full.csv ]; then
+    python3 -m simulation.lqr_robustness --full --csv results/robustness_full.csv
+fi
+if [ ! -d results/go2_response/traces ] || [ -z "$(ls -A results/go2_response/traces)" ]; then
+    python3 -m simulation.export_response --output results/go2_response/traces
+fi
+```
+
+In MATLAB:
+
+```matlab
+cd('~/go2-lqr-research');
+addpath(fullfile(pwd,'matlab'));
+research_experiments(1:4);
+```
+
+Read the [research experiment handoff](experiments/research_handoff.md) for data provenance, results, interpretation and Noor's four remaining tasks. The scripts save PDF, PNG and FIG files in `results/`; use `experiments/results/` for approved shared summaries and figures.
 
 ## 3. Controller architecture
 
