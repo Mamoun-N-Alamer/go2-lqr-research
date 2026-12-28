@@ -12,3 +12,8 @@ Unit tests for kinematics, dimensions, state estimation, numerical linearization
 - `test_joint_pd.py` and `test_pd_standing.py`: Noor's motor PD and simulator tests.
 - `test_wrench_lqr.py`: gain and force/torque constraint tests.
 - `test_lqr_standing.py`: preliminary nominal standing and 60 N disturbance tests.
+- `test_control_effort.py`: pairing, exclusion of incomplete runs and RMS torque in experiment 5; needs no simulator.
+- `test_robustness_heatmap.py`: completeness of the 90 cases, outcome names and counts in experiment 8; needs no simulator.
+- `test_push_limit.py`: the push search and both limits in experiment 6, using made-up runs.
+- `test_gain_tuning.py`: the tuning rule, the LQR weight changes and the separation of tuning and unseen cases in experiment 7.
+- `test_tuned_heatmap.py`: the before and after comparison of the tuned gains, using made-up cases.
