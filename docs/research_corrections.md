@@ -235,3 +235,60 @@ The synthetic regression tests check projection power, block placement,
 zero damping, exact matched-time comparison and treatment of incomplete
 traces. Both new studies require the actual Go2 simulator assets to
 produce results; no hardware use is approved.
+
+## Local torque-delay tangent and disturbance-amplitude screen
+
+The ideal body-wrench model is a different system from MuJoCo with delayed
+joint commands. To inspect the latter, freeze the V3 candidate gain and
+stance-only allocator and settle the actual unmodified vendor scene for
+14 s, at 0 and 34 ms with 0 and centered 5 kg payload. For this diagnostic,
+the 36-state tangent comprises the 18 generalized position perturbations
+(3 translational, 3 rotational and 12 joint) and 18 generalized velocity
+perturbations. The plant input is the 12 applied motor torques. Numerical
+central differences of the actual single-step simulation give A and B;
+central differences of the existing clipped torque policy at the same
+reference give C = d(command)/d(state). For d=0 analyze A+B C; for d>0
+augment the state with a shift register of d past 12-vector commands.
+Do not replace the actual controller's reference with the settled pose.
+The nominal K and physical model remain unchanged.
+
+This is a local numerical tangent, not a proof of stability. The snapshot
+is only approximately settled; the saved pose/velocity drift and
+command-applied gap show how close it is. Quaternion increments are
+computed in tangent coordinates; warmstart is copied, not differentiated
+as an independent state. The analysis assumes no motor activation state
+and is restricted to four-contact interior motor operating points.
+Check sensitivity at three epsilons, one-sided asymmetry and changes to
+contact pairs or solver constraint states. A nonsmooth regime or solver
+history can invalidate a unique linearization. The saved DOF friction-loss
+and damping parameters help distinguish physical dry friction from viscous
+damping. Near-unit roots may include translation invariance; the code
+reports raw radii and counts (tolerance 1e-4) rather than a binary stability
+claim.
+
+The complementary amplitude screen uses the same 12 s push experiment as
+the preceding phase, with centered 5 kg payload, 32 and 34 ms delays,
+and lateral 10, 20, 30, 40, 50 and 60 N pulses. The two 60 N conditions
+are repeated for reproducibility. These 12 deterministic runs provide
+a coarse disturbance-response screen, not a guaranteed maximum allowable
+push or a monotone stability boundary.
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch test/research-corrections
+git pull --ff-only
+source .venv/bin/activate
+python3 -m unittest discover -s tests -v
+mkdir -p results
+RUN="results/torque_delay_audit_$(date +%Y%m%d_%H%M%S)"
+OPENBLAS_NUM_THREADS=1 python3 -m models.local_torque_delay_audit --output "$RUN"
+python3 -m experiments.delay_response_study --amplitude-screen --output "${RUN}_amplitude"
+tar -czf "${RUN}.tar.gz" "$RUN" "${RUN}_amplitude"
+```
+
+Tests exercise zero/one/two-step delay buffers, quaternion tangent versus
+raw coordinate subtraction, and a real MuJoCo one-DOF double integrator
+with known plant and command derivatives. The Go2 operating point audit
+and disturbance sweep must be run against the vendor assets before
+interpreting their results. No hardware use is approved.

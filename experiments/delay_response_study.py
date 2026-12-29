@@ -91,10 +91,22 @@ def run(payload, delay, force, out):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--amplitude-screen", action="store_true",
+                   help="instead screen 10..60 N at 32 and 34 ms, centered 5 kg")
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     (args.output / "provenance.json").write_text(json.dumps(provenance(), indent=2))
     rows, pairs = [], []
+    if args.amplitude_screen:
+        print("SIMULATION ONLY | 12 runs | centered 5 kg | fixed corrected V3 | 12 s observation",
+              flush=True)
+        for delay in (32, 34):
+            for force in (10, 20, 30, 40, 50, 60):
+                row, _ = run(5, delay, force, args.output)
+                rows.append(row)
+        write_csv(args.output / "summary.csv", rows)
+        print("One trial per grid point; do not infer monotonicity or a guaranteed threshold.")
+        return
     print("SIMULATION ONLY | 30 runs | fixed corrected V3 | 12 s post onset", flush=True)
     for mass in PAYLOADS:
         for delay in DELAYS:
