@@ -1,0 +1,28 @@
+{
+  "v3": {
+    "loads": true,
+    "each_group": true,
+    "total": true,
+    "lost_per_group": {
+      "left": 0,
+      "right_4kg": 0,
+      "forward": 0,
+      "backward": 0,
+      "forward_6kg": 0,
+      "backward_6kg_low_mu": 0
+    }
+  },
+  "body-pd": {
+    "loads": true,
+    "each_group": true,
+    "total": true,
+    "lost_per_group": {
+      "left": 0,
+      "right_4kg": 0,
+      "forward": 0,
+      "backward": 0,
+      "forward_6kg": 0,
+      "backward_6kg_low_mu": 0
+    }
+  }
+}
