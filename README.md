@@ -22,7 +22,7 @@ All branches have different purposes. The README is shared across them; switch t
 
 | [`feature/research-experiments`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/research-experiments) | Shared PD/LQR research analysis, trace export, MATLAB figures and experiment handoff | Experiments 1–4 analyzed; 5–8 pending |
 | [`test/lqr-v2`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2) | Contact-aware force allocation and foot-relative horizontal position | Experimental V2, simulation only |
-| [`test/lqr-v2-tuned`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2-tuned) | Architecture × gain tuning, axis-selective LQR and matched PD references | Experimental candidate screens; no controller defaults changed |
+| [`test/lqr-v2-tuned`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2-tuned) | Architecture × gain tuning, axis-selective LQR and frozen V3 candidate validation against PD | Experimental candidate screens; no controller defaults changed |
 
 The LQR integration branch contains both feature branches so we can compare controllers on the same test bench. It has not been merged into `main`.
 
@@ -179,6 +179,23 @@ python3 -m experiments.lqr_v2_axis_study --csv "results/lqr_v2_axis_$(date +%Y%m
 ```
 
 See the [architecture × gains protocol](experiments/lqr_v2_gain_study.md) and the [axis-selective tuning protocol](experiments/lqr_v2_axis_study.md). These are simulation-only development screens, not approved controllers.
+
+### V3 candidate — held-out robustness screen
+
+The V3 candidate is the vertical-only tuned V2, frozen at force-scale factors `(1, 1, 4)`. Five fixed profiles run on 26 new scenarios (130 trials).
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch test/lqr-v2-tuned
+git pull --ff-only
+source .venv/bin/activate
+python3 -m unittest discover -s tests -v
+mkdir -p results
+python3 -m experiments.lqr_v3_validation --csv "results/lqr_v3_validation_$(date +%Y%m%d_%H%M%S).csv"
+```
+
+See the [validation protocol](experiments/lqr_v3_validation.md) for the fixed scenarios, friction-mismatch verification, comparable motor utilization and full-window effort metrics. This is an experimental screen, not physical robot approval.
 
 ## 3. Controller architecture
 

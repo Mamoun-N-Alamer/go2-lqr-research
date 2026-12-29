@@ -106,6 +106,8 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
             if trace is not None:
                 angles = np.degrees(quaternion_to_rpy(data.qpos[base+3:base+7]))
                 tau = data.ctrl[act].copy()
+                utilization = motor_utilization(tau, lower, upper)
+                contact_mu_min, contact_mu_max = foot_contact_friction(model, data)
                 trace(dict(time_s=(i+1-start)*DT,
                            roll_deg=float(angles[0]), pitch_deg=float(angles[1]),
                            yaw_deg=float(angles[2]), base_z_m=float(data.qpos[base+2]),
@@ -113,6 +115,10 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
                            relative_roll_deg=float(angles[0]-before[0][0]) if before else float("nan"),
                            relative_pitch_deg=float(angles[1]-before[0][1]) if before else float("nan"),
                            contacts=contacts, applied_torque_squared_Nm2=float(tau@tau),
+                           applied_max_torque_fraction=float(np.max(utilization)),
+                           applied_motors_ge_99pct=int(np.count_nonzero(utilization >= .99)),
+                           foot_contact_mu_min=contact_mu_min,
+                           foot_contact_mu_max=contact_mu_max,
                            force_x_N=float(data.xfrc_applied[trunk,0]),
                            force_y_N=float(data.xfrc_applied[trunk,1])))
             min_contacts = min(min_contacts, contacts)
@@ -169,6 +175,26 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
         result.update({k: v for k, v in controller.diagnostics().items()
                        if k not in result})
     return result
+
+
+def motor_utilization(torque, lower, upper):
+    """Applied torque magnitude divided by its direction-specific motor bound."""
+    torque, lower, upper = map(np.asarray, (torque, lower, upper))
+    if np.any(lower >= 0) or np.any(upper <= 0):
+        raise ValueError("expected motor limits that straddle zero")
+    return np.where(torque >= 0, torque / upper, torque / lower)
+
+
+def foot_contact_friction(model, data):
+    """Observed min/max tangential coefficients at foot-world contacts, or None."""
+    foot_ids = {model.geom(f).id for f in FEET}
+    values = []
+    for contact in data.contact:
+        a, b = int(contact.geom1), int(contact.geom2)
+        if ((a in foot_ids and model.geom_bodyid[b] == 0)
+                or (b in foot_ids and model.geom_bodyid[a] == 0)):
+            values.extend(contact.friction[:2])
+    return (float(min(values)), float(max(values))) if values else (None, None)
 
 
 def foot_contact_count(model, data):
@@ -291,3 +317,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
