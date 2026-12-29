@@ -190,3 +190,48 @@ New synthetic tests exercise the impossible lifted-leg constraint,
 unchanged four-contact result, coupling guard, genuinely infeasible
 stance constraint, zero-contact case, and opt-in behavior. Full Go2
 paired simulation validation remains pending. Do not deploy on hardware.
+
+## Delay discrepancy: projected damping and long-window response
+
+After validating the stance-motor constraint variant separately, the next
+study holds its V3 gain and allocator fixed. The ideal unloaded
+planted-wrench model omits physical joint viscous damping. With the
+nominal planted motion map N, diagonal simulator DOF damping d, and
+reduced inertia M, the additional acceleration/velocity block is
+`-solve(M, N.T @ diag(d) @ N)`. This follows from projecting viscous
+generalized forces through N; it does not add derivative feedback or
+retune K. The nominal undamped K is used on both discretized plants.
+This model comparison isolates one missing term, not the full
+torque-delay dynamics: contact compliance, slip, delayed bias and
+Jacobian, contact switches and saturation remain omitted.
+
+The companion MuJoCo screen runs each pair at the same deterministic
+initial state, load, lateral disturbance timing and delay. Each 0 N run
+is matched to a 2 N / 0.1 s pulse; the 12 s post-onset window checks longer
+behavior than the original 4 s benchmark. The payloads are 0 and centered
+5 kg and delays are 0, 10, 12, 16, 24, 32 and 34 ms. Two additional
+60 N loaded cases revisit the 32/34 ms boundary. Total: 30 runs.
+The matched unforced trace removes common settling drift from the
+measured pulse response. Only complete paired windows report a
+last-two-second RMS; early termination is never extrapolated. A lateral
+pulse tests one direction, not every mode, and the finite observation
+does not prove asymptotic stability.
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch test/research-corrections
+git pull --ff-only
+source .venv/bin/activate
+python3 -m unittest discover -s tests -v
+mkdir -p results
+RUN="results/delay_response_$(date +%Y%m%d_%H%M%S)"
+python3 -m models.delay_damping_audit --output "${RUN}_damping"
+python3 -m experiments.delay_response_study --output "$RUN"
+tar -czf "${RUN}.tar.gz" "$RUN" "${RUN}_damping"
+```
+
+The synthetic regression tests check projection power, block placement,
+zero damping, exact matched-time comparison and treatment of incomplete
+traces. Both new studies require the actual Go2 simulator assets to
+produce results; no hardware use is approved.
