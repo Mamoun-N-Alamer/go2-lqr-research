@@ -21,6 +21,8 @@ All branches have different purposes. The README is shared across them; switch t
 | [`feature/lqr-standing-prototype`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/lqr-standing-prototype) | Integration of the PD bench and mathematical model with discrete LQR, constrained foot-force allocation and MuJoCo motor commands | First prototype tested; 38 combined tests passed in headless validation; comparison reproduced on a second laptop |
 
 | [`feature/research-experiments`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/research-experiments) | Shared PD/LQR research analysis, trace export, MATLAB figures and experiment handoff | Experiments 1–4 analyzed; 5–8 pending |
+| [`test/lqr-v2`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2) | Contact-aware force allocation and foot-relative horizontal position | Experimental V2, simulation only |
+| [`test/lqr-v2-tuned`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2-tuned) | Architecture × gain tuning, axis-selective LQR and matched PD references | Experimental candidate screens; no controller defaults changed |
 
 The LQR integration branch contains both feature branches so we can compare controllers on the same test bench. It has not been merged into `main`.
 
@@ -161,6 +163,22 @@ research_experiments(1:4);
 ```
 
 Read the [research experiment handoff](experiments/research_handoff.md) for data provenance, results, interpretation and Noor's four remaining tasks. The scripts save PDF, PNG and FIG files in `results/`; use `experiments/results/` for approved shared summaries and figures.
+
+### LQR V2 — candidate gain and axis-selective studies
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch test/lqr-v2-tuned
+git pull --ff-only
+source .venv/bin/activate
+python3 -m unittest discover -s tests -v
+mkdir -p results
+python3 -m experiments.lqr_v2_gain_study --csv "results/lqr_v2_gain_quick_$(date +%Y%m%d_%H%M%S).csv"
+python3 -m experiments.lqr_v2_axis_study --csv "results/lqr_v2_axis_$(date +%Y%m%d_%H%M%S).csv"
+```
+
+See the [architecture × gains protocol](experiments/lqr_v2_gain_study.md) and the [axis-selective tuning protocol](experiments/lqr_v2_axis_study.md). These are simulation-only development screens, not approved controllers.
 
 ## 3. Controller architecture
 
