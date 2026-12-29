@@ -1,0 +1,17 @@
+{
+  "commit": "ad4bd4d",
+  "unitree_mujoco_commit": "1eb6642",
+  "mujoco_version": "3.17.0",
+  "numpy_version": "2.2.6",
+  "scipy_version": "1.15.3",
+  "python_version": "3.10.12",
+  "platform": "Linux-6.8.0-163-generic-x86_64-with-glibc2.35",
+  "repo_full_commit": "ad4bd4dcf0d2e79e0d39486cf576511122fd20c1",
+  "repo_worktree_status": "?? experiments/matched_dlqr_failure_study.py\n?? experiments/plot_matched_dlqr_failures.py\n?? matlab/matched_dlqr_failure_plots.m\n?? results/\n?? tests/test_matched_dlqr_failure_study.py",
+  "vendor_full_commit": "1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d",
+  "vendor_worktree_status": "",
+  "scene_path": "unitree_mujoco/unitree_robots/go2/scene.xml",
+  "scene_sha256": "6c1fda780e7883665d1c84113b9275b6d448f586a8b1c110e438a37417cbccd0",
+  "robot_xml_path": "unitree_mujoco/unitree_robots/go2/go2.xml",
+  "robot_xml_sha256": "2014a3d76e30f17ab9447d8a67bd015291f74fa4d71ae30d005f1a32bd693d4b"
+}

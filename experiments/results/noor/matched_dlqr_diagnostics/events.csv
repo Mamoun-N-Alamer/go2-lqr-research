@@ -1,0 +1,10 @@
+name,controller,status,growing_oscillation,foot_below_1N,partial_contact,partial_contact_sustained,wrench_not_met,requested_torque_99pct,applied_torque_99pct,applied_torque_99pct_sustained,slip_10mm,tilt_5deg,tilt_20deg,stop,base_past_support_feet
+fresh_backward_310N,v3_lqr,tilt_recovered,,0.046,0.046,0.078,0.02,0.226,0.246,,0.062,0.248,,,
+fresh_backward_310N,pole_pd_s1.3_z1.1,tilt_recovered,,0.046,0.046,0.08,0.014,0.242,0.262,,0.062,0.25,,,
+fresh_backward_310N,dlqr_w1.00_v0.5,fall,,0.046,0.046,0.09,0.02,0.586,0.606,0.606,0.062,0.24,0.732,0.9440000000000001,0.526
+fresh_right_180N,v3_lqr,fall,,0.048,0.048,0.048,0.032,,,,0.066,0.262,1.012,1.1280000000000001,0.462
+fresh_right_180N,pole_pd_s1.3_z1.1,tilt_recovered,,0.046,0.046,0.046,0.022,,,,0.064,0.214,,,
+fresh_right_180N,dlqr_w1.00_v0.5,fall,,0.048,0.048,0.048,0.034,,,,0.066,0.244,0.834,0.9500000000000001,0.422
+fresh_rear_low_mu,v3_lqr,tilt_recovered,,0.092,0.092,,0.092,,,,0.10200000000000001,,,,
+fresh_rear_low_mu,pole_pd_s1.3_z1.1,fall,0.358,0.082,0.082,0.354,0.058,0.444,0.47000000000000003,0.47000000000000003,0.094,0.45,0.758,1.332,0.712
+fresh_rear_low_mu,dlqr_w1.00_v0.5,tilt_recovered,,0.094,0.094,,0.094,,,,0.10400000000000001,,,,
