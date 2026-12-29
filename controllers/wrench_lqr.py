@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.linalg import solve_discrete_are
 from scipy.optimize import LinearConstraint, minimize
+from controllers.qp_diagnostics import ForcePlanError
 
 STATE_SCALE = np.repeat([0.02, 0.05, 0.2, 0.5], 3)
 WRENCH_SCALE = np.repeat([30.0, 5.0], 3)
@@ -79,9 +80,18 @@ def allocate_wrench(wrench, feet, J, bias, lower, upper, mu, reference, warm=Non
                           constraints=[LinearConstraint(C, -np.inf, limit)],
                           options={"ftol": 1e-10, "maxiter": 250})
         if not result.success:
-            raise RuntimeError(f"force allocation failed: {result.message}")
+            raise ForcePlanError(f"force allocation failed: {result.message}", H=H, b=b, C=C,
+                                 limit=limit, x0=x0, candidate=result.x,
+                                 stance=np.ones(4, dtype=bool), wrench=wrench, feet=feet,
+                                 J=J, bias=bias, lower=lower, upper=upper, mu=mu,
+                                 solver_status=result.status, solver_success=result.success)
         f = result.x
     if not np.all(np.isfinite(f)) or np.max(C @ f-limit) > 1e-6:
-        raise RuntimeError("infeasible force allocation")
+        raise ForcePlanError("force allocation result violated bounds or was nonfinite",
+                             H=H, b=b, C=C, limit=limit,
+                             x0=x0 if constrained else reference, candidate=f,
+                             stance=np.ones(4, dtype=bool), wrench=wrench, feet=feet,
+                             J=J, bias=bias, lower=lower, upper=upper, mu=mu)
     tau = bias - J.T @ f
     return Allocation(f, tau, G @ f, constrained)
+

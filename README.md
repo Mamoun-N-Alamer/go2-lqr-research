@@ -2,7 +2,7 @@
 
 A collaborative mechatronics research project on **standing stabilization and disturbance rejection in the Unitree Go2 quadruped**. We are comparing joint PD control with model-based optimal control (LQR), using MuJoCo before any supervised hardware experiments.
 
-**Current phase:** Simulation-only controller development. The first closed-loop LQR prototype is working. This branch freezes the baseline and documents experimental analysis, with four additional studies assigned for completion.
+**Current phase:** Simulation-only research correction and diagnostics. The existing PD, V1/V2 and V3 candidate configurations and historical trial data are preserved. No controller is approved for hardware.
 
 ## Team
 
@@ -20,9 +20,10 @@ All branches have different purposes. The README is shared across them; switch t
 | [`feature/standing-model`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/standing-model) | Rigid and planted-feet models, 12-state A/B/C/D matrices, stability and LQR analysis, MATLAB export | Python model validated; 20 tests reported; MATLAB execution pending |
 | [`feature/lqr-standing-prototype`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/lqr-standing-prototype) | Integration of the PD bench and mathematical model with discrete LQR, constrained foot-force allocation and MuJoCo motor commands | First prototype tested; 38 combined tests passed in headless validation; comparison reproduced on a second laptop |
 
-| [`feature/research-experiments`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/research-experiments) | Shared PD/LQR research analysis, trace export, MATLAB figures and experiment handoff | Experiments 1–4 analyzed; 5–8 pending |
+| [`feature/research-experiments`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/research-experiments) | Shared PD/LQR research analysis, trace export, MATLAB figures and experiment handoff | Experiments 1–4 analyzed; Noor's later experiments 5–8 are on the V2 branch |
 | [`test/lqr-v2`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2) | Contact-aware force allocation and foot-relative horizontal position | Experimental V2, simulation only |
 | [`test/lqr-v2-tuned`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2-tuned) | Architecture × gain tuning, axis-selective LQR and frozen V3 candidate validation against PD | Experimental candidate screens; no controller defaults changed |
+| [`test/research-corrections`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/research-corrections) | Audit corrections, contact and motor traces, captured QP replay and delay analysis | Diagnostic branch; no controller gains or solver defaults changed |
 
 The LQR integration branch contains both feature branches so we can compare controllers on the same test bench. It has not been merged into `main`.
 
@@ -196,6 +197,10 @@ python3 -m experiments.lqr_v3_validation --csv "results/lqr_v3_validation_$(date
 ```
 
 See the [validation protocol](experiments/lqr_v3_validation.md) for the fixed scenarios, friction-mismatch verification, comparable motor utilization and full-window effort metrics. This is an experimental screen, not physical robot approval.
+
+### Research corrections — audit and diagnostics
+
+See the [correction plan](docs/research_corrections.md) and its complete run commands. This branch records the numerical QP problems causing stops, distinguishes partial contact loss from zero-foot-contact duration, and recalculates ideal delayed-wrench eigenvalues. It does not claim the delay discrepancy is resolved or replace the live solver.
 
 ## 3. Controller architecture
 

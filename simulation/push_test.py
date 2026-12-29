@@ -20,6 +20,7 @@ import mujoco
 import numpy as np
 
 from controllers.joint_pd import joint_pd
+from controllers.qp_diagnostics import ForcePlanError
 from simulation.pd_standing import (
     FEET, SCENE, get_layout, gravity_torques, set_standing_pose
 )
@@ -62,6 +63,8 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
     steps = observed_steps = 0
     min_contacts = post_min_contacts = 4
     contact_loss_steps = post_contact_loss_steps = 0
+    zero_steps = zero_streak = longest_zero = 0
+    post_zero_steps = post_zero_streak = longest_post_zero = 0
     peak = last_outside = tilt_squared = effort = 0.0
     speed = deque(maxlen=round(0.5 / DT))
     fell, saturated = False, 0
@@ -90,7 +93,13 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
                 requested, torque = joint_pd(data.qpos[qadr], data.qvel[vadr], q_ref,
                                              kp, kd, lower, upper, feedforward)
             else:
-                requested, torque = controller.command()
+                try:
+                    requested, torque = controller.command()
+                except ForcePlanError as error:
+                    error.arrays.update(qpos=data.qpos.copy(), qvel=data.qvel.copy(),
+                                        previous_applied_ctrl=data.ctrl[act].copy(),
+                                        time_from_push_s=np.array((i-start)*DT))
+                    raise
             saturated += int(np.count_nonzero(requested != torque))
             pending.append(torque)
             data.ctrl[act] = pending[0]
@@ -108,7 +117,8 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
                 tau = data.ctrl[act].copy()
                 utilization = motor_utilization(tau, lower, upper)
                 contact_mu_min, contact_mu_max = foot_contact_friction(model, data)
-                trace(dict(time_s=(i+1-start)*DT,
+                normal, nonfoot = world_contact_detail(model, data)
+                record = dict(time_s=(i+1-start)*DT,
                            roll_deg=float(angles[0]), pitch_deg=float(angles[1]),
                            yaw_deg=float(angles[2]), base_z_m=float(data.qpos[base+2]),
                            height_error_mm=1000*(float(data.qpos[base+2])-nominal_z),
@@ -120,13 +130,38 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
                            foot_contact_mu_min=contact_mu_min,
                            foot_contact_mu_max=contact_mu_max,
                            force_x_N=float(data.xfrc_applied[trunk,0]),
-                           force_y_N=float(data.xfrc_applied[trunk,1])))
+                           force_y_N=float(data.xfrc_applied[trunk,1]),
+                           base_x_m=float(data.qpos[base]), base_y_m=float(data.qpos[base+1]),
+                           nonfoot_world_contacts=nonfoot)
+                xy = feet_xy(data)
+                for index, name in enumerate(FEET):
+                    record[f"{name}_normal_contact_N"] = float(normal[index])
+                    record[f"{name}_x_m"] = float(xy[index, 0])
+                    record[f"{name}_y_m"] = float(xy[index, 1])
+                for j, value in enumerate(tau):
+                    record[f"applied_tau_{j}_Nm"] = float(value)
+                    record[f"requested_tau_{j}_Nm"] = float(requested[j])
+                if controller is not None and hasattr(controller, "last_planned_forces"):
+                    for j, name in enumerate(FEET):
+                        record[f"{name}_planned_stance"] = int(controller.last_stance[j])
+                        for k, axis in enumerate(("x", "y", "z")):
+                            record[f"{name}_planned_f{axis}_N"] = float(controller.last_planned_forces[j, k])
+                    for k, axis in enumerate(("fx", "fy", "fz", "mx", "my", "mz")):
+                        record[f"desired_{axis}"] = float(controller.last_desired_wrench[k])
+                        record[f"planned_{axis}"] = float(controller.last_achieved_wrench[k])
+                trace(record)
             min_contacts = min(min_contacts, contacts)
             contact_loss_steps += int(contacts < 4)
+            zero_steps += int(contacts == 0)
+            zero_streak = zero_streak + 1 if contacts == 0 else 0
+            longest_zero = max(longest_zero, zero_streak)
             if i >= start:
                 observed_steps += 1
                 post_min_contacts = min(post_min_contacts, contacts)
                 post_contact_loss_steps += int(contacts < 4)
+                post_zero_steps += int(contacts == 0)
+                post_zero_streak = post_zero_streak + 1 if contacts == 0 else 0
+                longest_post_zero = max(longest_post_zero, post_zero_streak)
                 effort += np.sum(data.ctrl[act] ** 2) * DT
             speed.append(np.mean(data.qvel[vadr] ** 2))
             if show:
@@ -154,7 +189,11 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
               "minimum_foot_contacts": min_contacts if steps else None,
               "contact_loss_s": contact_loss_steps*DT,
               "postpush_minimum_foot_contacts": post_min_contacts if observed_steps else None,
-              "postpush_contact_loss_s": post_contact_loss_steps*DT}
+              "postpush_contact_loss_s": post_contact_loss_steps*DT,
+              "zero_foot_contact_s": zero_steps*DT,
+              "max_continuous_zero_foot_contact_s": longest_zero*DT,
+              "postpush_zero_foot_contact_s": post_zero_steps*DT,
+              "postpush_max_continuous_zero_foot_contact_s": longest_post_zero*DT}
     if before is not None:
         settled = not result["failed"] and last_outside < observe - DT
         result |= {
@@ -166,8 +205,8 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
             # Roll and pitch together, relative to the pose before the push.
             "tilt_rms_deg": math.sqrt(tilt_squared / (observed_steps*DT)) if observed_steps else math.nan,
             "effort": effort,  # integral of the summed squared torques, (N m)^2 s
-            "yaw_deg": abs(quaternion_to_rpy(data.qpos[base + 3:base + 7])[2]
-                           - math.radians(before[0][2])) * 180 / math.pi,
+            "yaw_deg": wrapped_yaw_error_deg(quaternion_to_rpy(data.qpos[base + 3:base + 7])[2],
+                                             math.radians(before[0][2])),
             "body_shift_mm": 1000 * np.linalg.norm(data.qpos[base:base + 2] - before[1]),
             "foot_slip_mm": 1000 * np.linalg.norm(feet_xy(data) - before[2], axis=1).max(),
         }
@@ -175,6 +214,36 @@ def push(model, gravity, direction, force, kp=KP, kd=KD, delay=0.0,
         result.update({k: v for k, v in controller.diagnostics().items()
                        if k not in result})
     return result
+
+
+def wrapped_yaw_error_deg(current, reference):
+    """Smallest absolute angular difference, including across +/-pi."""
+    delta = current - reference
+    return abs(math.degrees(math.atan2(math.sin(delta), math.cos(delta))))
+
+
+def world_contact_detail(model, data):
+    """Normal-force magnitudes per foot and count of non-foot world contacts.
+
+    Geometric foot contacts and non-foot contacts are not flight detection.
+    The force values describe MuJoCo's most recent dynamics evaluation.
+    """
+    ids = {model.geom(name).id: i for i, name in enumerate(FEET)}
+    normal = np.zeros(4)
+    nonfoot = 0
+    for i, contact in enumerate(data.contact):
+        a, b = int(contact.geom1), int(contact.geom2)
+        aw, bw = model.geom_bodyid[a] == 0, model.geom_bodyid[b] == 0
+        if aw == bw:
+            continue
+        robot_geom = b if aw else a
+        if robot_geom in ids:
+            force = np.zeros(6)
+            mujoco.mj_contactForce(model, data, i, force)
+            normal[ids[robot_geom]] += max(0., float(force[0]))
+        else:
+            nonfoot += 1
+    return normal, nonfoot
 
 
 def motor_utilization(torque, lower, upper):

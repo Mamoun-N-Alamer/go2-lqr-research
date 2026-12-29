@@ -24,7 +24,7 @@ from pathlib import Path
 from experiments.control_effort import DIRECTIONS, LQR, OUTPUT, PAYLOADS, PD
 from experiments.gain_tuning import group, load_csv, save_csv
 from experiments.push_limit import (
-    WORKERS, describe_limit, metadata, search, standing_again
+    WORKERS, describe_limit, search, standing_again
 )
 from experiments.robustness_heatmap import ROWS, figure as heatmap, outcome, recovered
 from experiments.tuned_heatmap import ALL_DELAYS
@@ -202,7 +202,7 @@ def report(saved):
                      + " | ".join(values) + " |")
     grid = paired(stages["heatmap"])
     lines += ["", "\"Vertical\" keeps the planned vertical force close to the requested one.", "",
-              "## 60 N pushes in the 90 benchmark cases", "",
+              "## 60 N pushes in the 90 benchmark cases (relative tilt, not absolute posture)", "",
               "| | Version 1 | Version 2 |", "|---|---|---|"]
     for text, choose in [("Tilt recovered", {})] + [
             (f"Tilt recovered, {name}", {"payload": p}) for p, name in PAYLOADS.items()]:
@@ -220,13 +220,19 @@ def report(saved):
                for c in (first, second)]
     lines.append("| Mean height error with 5 kg, size [mm] | "
                  + " | ".join(f"{sum(h) / len(h):.1f}" for h in heights) + " |")
-    stops = [r for r in stages["limit"] + stages["choice"] if r["status"] == "controller_stop"
+    stops = [r for r in saved if r["status"] == "controller_stop"
              and r["controller"] in ("version 2", " + ".join(VERSION_2))]
+    stop_counts = {stage: sum(r["stage"] == stage for r in stops) for stage in stages}
+    stop_detail = ", ".join(f"{n} {stage}" for stage, n in sorted(stop_counts.items()) if n) or "none"
     lines += ["", f"The means use the {len(both)} cases in which both versions recovered.", "",
               "## Limits", "",
-              f"- In {len(stops)} runs of the push searches, version 2 stopped because its force "
-              "plan found no solution. These runs count as failures. A real controller would "
-              "need a fallback.",
+              f"- Version 2 recorded {len(stops)} controller-stop trial rows across all stages "
+              f"({stop_detail}); repeated conditions may occur in different stages. A solver "
+              "stop does not establish that the force QP is infeasible. These runs count as "
+              "failures. A real controller would need a validated fallback.",
+              "- Standing again is an endpoint posture criterion, not planted standing or "
+              "a slip/flight bound. Contact-loss duration means fewer than four foot contacts; "
+              "it cannot be interpreted as airborne duration.",
               "- Version 2 does not return to its starting place. After a slide it stands where "
               "its feet stopped.",
               "- Version 2 does not take steps.",
@@ -237,7 +243,8 @@ def report(saved):
               "- The gains for a lifted leg (30 N m/rad, 1 N m s/rad) are first values, not tuned.",
               "- Floor friction is 0.4 and flat. A foot that catches on an edge would behave "
               "differently.", "", "## Versions", "",
-              *(f"- {k}: {v}" for k, v in metadata().items()), ""]
+              *(f"- {k}: {', '.join(sorted({str(r[k]) for r in saved if r.get(k) not in (None, '')})) or 'not recorded'}"
+                for k in ("commit", "unitree_mujoco_commit", "mujoco_version", "numpy_version", "scipy_version")), ""]
     return "\n".join(lines)
 
 

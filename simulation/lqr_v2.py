@@ -22,9 +22,11 @@ import numpy as np
 from scipy.optimize import LinearConstraint, minimize
 
 from controllers.wrench_lqr import WRENCH_SCALE, grasp_matrix
+from controllers.qp_diagnostics import ForcePlanError
 from models.standing_model import contact_jacobian
 from simulation.lqr_standing import WrenchLQR
 from simulation.pd_standing import FEET
+from simulation.push_test import motor_utilization
 
 CHANGES = ("contact", "vertical", "relative")
 VERSION_2 = ("contact", "relative")
@@ -63,8 +65,13 @@ def plan_forces(wrench, feet, J, bias, lower, upper, mu, reference, stance, vert
                           constraints=[LinearConstraint(C, -np.inf, limit)],
                           options={"ftol": 1e-10, "maxiter": 250})
         f = result.x
-        if not result.success or np.max(C @ f - limit) > 1e-6:
-            raise RuntimeError(f"force plan failed: {result.message}")
+        if not result.success or not np.all(np.isfinite(f)) or np.max(C @ f - limit) > 1e-6:
+            raise ForcePlanError(f"force plan failed: {result.message}", H=H, b=b, C=C,
+                                 limit=limit, x0=reference, candidate=f,
+                                 stance=stance, wrench=wrench, feet=feet, J=J,
+                                 bias=bias, lower=lower, upper=upper, mu=mu,
+                                 solver_status=result.status,
+                                 solver_success=result.success)
     forces[stance] = f.reshape(count, 3)
     return forces, constrained
 
@@ -80,6 +87,7 @@ class WrenchLQR2(WrenchLQR):
         self.qadr = np.array([model.jnt_qposadr[model.actuator_trnid[a, 0]] for a in self.act])
         self.q_ref = data.qpos[self.qadr].copy()
         self.offset = (self.p0 - self.feet().mean(axis=0))[:2]
+        self.swing_saturated_samples = 0
 
     def feet(self):
         """Lowest point of each foot (4, 3)."""
@@ -118,12 +126,22 @@ class WrenchLQR2(WrenchLQR):
         achieved = grasp_matrix(feet - p) @ forces.ravel()
         self.max_wrench_error = max(self.max_wrench_error, float(np.linalg.norm(
             (achieved - wrench) / WRENCH_SCALE)))
+        self.last_planned_forces = forces.copy()
+        self.last_desired_wrench = wrench.copy()
+        self.last_achieved_wrench = achieved.copy()
+        self.last_stance = stance.copy()
         limited = np.clip(torque, self.lower, self.upper)
+        self.swing_saturated_samples += int(np.count_nonzero(swing & (limited != torque)))
         self.max_torque_fraction = max(self.max_torque_fraction,
-                                       float(np.max(np.abs(limited) / self.upper)))
+                                       float(np.max(motor_utilization(limited, self.lower, self.upper))))
         return torque, limited
+
+
+    def diagnostics(self):
+        return super().diagnostics() | {"swing_saturated_samples": self.swing_saturated_samples}
 
 
 def lqr2(changes=VERSION_2):
     """Controller factory for simulation.push_test.push."""
     return lambda model, data: WrenchLQR2(model, data, changes)
+

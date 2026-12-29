@@ -45,7 +45,9 @@ def report(cases, delays):
         "0.1 s, baseline gains.", "",
         f"New runs at {', '.join(f'{d:.0f}' for d in NEW_DELAYS)} ms are combined with the 90 "
         "recorded cases from `results/mamoun/robustness_full.csv`.", "",
-        "## Tilt recovered, by delay", "", "| Delay [ms] | PD + gravity | LQR |", "|---|---|---|"]
+        "**Interpretation:** relative tilt recovery is referenced to the pre-push settled pose. It does not establish nominal height or level posture, planted standing, or asymptotic stability." , "",
+        "**Provenance and model scope:** this historical report combines two datasets; the original 90-case CSV does not record software or Git versions. The tested joint-torque delay is not the ideal delayed-wrench stability margin." , "",
+        "## Relative tilt recovered, by delay", "", "| Delay [ms] | PD + gravity | LQR |", "|---|---|---|"]
     lines += ["| {:.0f} | {} of {} | {} of {} |".format(
         d, *recovered(cases, PD, delay=d), *recovered(cases, LQR, delay=d)) for d in delays]
     lines += ["", "## First delay without recovery, by case", "",
@@ -54,12 +56,12 @@ def report(cases, delays):
         cells = []
         for controller in (PD, LQR):
             first = first_failure(cases, row, controller, delays)[1]
-            cells.append("none up to 30 ms" if first is None else
+            cells.append(f"none up to {max(delays):g} ms" if first is None else
                          f"{first:.0f} ms, "
                          f"{OUTCOMES[outcome(cases[(*row, first, controller)])][1].lower()}")
         lines.append(f"| {PAYLOADS[row[:2]]} | {row[2]} | {' | '.join(cells)} |")
     lines += ["", "## Limits", "",
-              "- The delays are tested on a grid. The real change lies between two grid points.",
+              "- The first failed grid point is not proof of a monotone or continuous stability margin.",
               "- PD uses Kp = 80, Kd = 2, which were not tuned for these delays.",
               "- LQR reads the exact body state from the simulator. PD uses joint angles and "
               "speeds.",

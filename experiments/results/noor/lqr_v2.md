@@ -65,7 +65,7 @@ Largest push after which the robot stands again at 10 ms delay, in 20 N steps up
 
 "Vertical" keeps the planned vertical force close to the requested one.
 
-## 60 N pushes in the 90 benchmark cases
+## 60 N pushes in the 90 benchmark cases (relative tilt, not absolute posture)
 
 | | Version 1 | Version 2 |
 |---|---|---|
@@ -82,7 +82,8 @@ The means use the 87 cases in which both versions recovered.
 
 ## Limits
 
-- In 3 runs of the push searches, version 2 stopped because its force plan found no solution. These runs count as failures. A real controller would need a fallback.
+- **Correction (audit of the unchanged CSV):** 7 V2 controller-stop trial rows: 3 push-limit and 4 sweep rows (4 distinct conditions; several repeated across stages). All report an SLSQP line-search stop, not a proof of QP infeasibility. These runs count as failures. A real controller would need a validated fallback.
+- Standing again is an endpoint posture criterion, not planted standing or a slip/flight bound. Contact-loss duration means fewer than four foot contacts, not airborne duration.
 - Version 2 does not return to its starting place. After a slide it stands where its feet stopped.
 - Version 2 does not take steps.
 - Version 2 reads from the simulator which feet touch the ground. The real robot would need its foot sensors for this, and they can be wrong or late.

@@ -13,7 +13,7 @@ from controllers.wrench_lqr import allocate_wrench, discrete_lqr, grasp_matrix
 from models.go2_params import load_params
 from models.standing_model import standing_model, contact_jacobian
 from simulation.pd_standing import FEET, get_layout
-from simulation.push_test import DIRECTIONS, DT, describe, load_model, push
+from simulation.push_test import DIRECTIONS, DT, describe, load_model, push, motor_utilization
 from simulation.read_lowstate import quaternion_to_rpy
 
 
@@ -60,12 +60,16 @@ class WrenchLQR:
         result = allocate_wrench(w, points-p, J, bias, self.lower, self.upper,
                                  self.params.foot_friction, self.f0, self.last_force)
         self.last_force = result.forces
+        self.last_planned_forces = result.forces.reshape(4, 3).copy()
+        self.last_desired_wrench = w.copy()
+        self.last_achieved_wrench = result.achieved_wrench.copy()
+        self.last_stance = np.ones(4, dtype=bool)
         self.constrained_steps += int(result.constrained)
         self.max_wrench_error = max(self.max_wrench_error,
             float(np.linalg.norm((result.achieved_wrench-w)/np.repeat([30., 5.], 3))))
         torque = np.clip(result.torques, self.lower, self.upper)
         self.max_torque_fraction = max(self.max_torque_fraction,
-                                      float(np.max(np.abs(torque)/self.upper)))
+                                      float(np.max(motor_utilization(torque, self.lower, self.upper))))
         return result.torques, torque
 
     def diagnostics(self):
@@ -107,3 +111,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
