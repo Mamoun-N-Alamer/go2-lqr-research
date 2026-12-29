@@ -72,11 +72,13 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def run(case, label, output):
-    folder = output / f"{case.name}__{label}"
+def run(case, label, output, stance_only_bounds=False):
+    variant = label + "_stance_bounds" if stance_only_bounds else label
+    folder = output / f"{case.name}__{variant}"
     folder.mkdir()
     profile = next(p for p in PROFILES if p.name == label)
-    row = vars(case).copy() | {"controller": label, "dt_s": DT}
+    row = vars(case).copy() | {"controller": variant, "base_controller": label,
+                               "stance_only_bounds": stance_only_bounds, "dt_s": DT}
     samples, stats = [], TraceStats()
 
     def collect(sample):
@@ -90,12 +92,13 @@ def run(case, label, output):
         return row | {"status":"setup_error", "error":str(e), "standing_again":False, "survived":False}
     try:
         result = push(model, direction=case.direction, force=case.force_N,
-                      delay=case.delay_ms/1000, trace=collect, **options(profile))
+                      delay=case.delay_ms/1000, trace=collect,
+                      **options(profile, stance_only_bounds=stance_only_bounds))
         row.update(result, status=classify(result))
         if "prepush_base_z_m" not in result:
             row.pop("peak_deg", None)
     except ForcePlanError as e:
-        e.save(folder / "qp_failure.npz", case=case.name, controller=label)
+        e.save(folder / "qp_failure.npz", case=case.name, controller=variant)
         row.update(status="controller_stop", error=str(e), qp_capture=str(folder / "qp_failure.npz"))
     except (RuntimeError, ValueError, FloatingPointError) as e:
         row.update(status="controller_stop", error=str(e))
@@ -112,19 +115,25 @@ def run(case, label, output):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, required=True, help="new diagnostic directory")
+    p.add_argument("--stance-bounds-comparison", action="store_true",
+                   help="run each legacy case and its corrected stance-only comparison")
     a = p.parse_args()
     a.output.mkdir(parents=True, exist_ok=False)
     info = provenance()
     with (a.output / "provenance.json").open("x", encoding="utf-8") as f:
         json.dump(info, f, indent=2)
     rows = []
-    print("SIMULATION ONLY | nine diagnostic reproductions, unchanged control laws")
+    modes = (False, True) if a.stance_bounds_comparison else (False,)
+    print(f"SIMULATION ONLY | {len(JOBS)*len(modes)} diagnostic runs; "
+          "fixed K, SLSQP, swing gains and allocator weights.")
     for case, label in JOBS:
-        row = run(case, label, a.output)
-        rows.append(row)
-        print(f"{case.name:26s} {label:15s} {row['status']:20s} stood={row['standing_again']} "
-              f"zero-foot={row.get('trace_zero_foot_contact_s', 0):.3f}s "
-              f"longest={row.get('trace_max_continuous_zero_foot_contact_s', 0):.3f}s", flush=True)
+        for mode in modes:
+            row = run(case, label, a.output, stance_only_bounds=mode)
+            rows.append(row)
+            print(f"{case.name:26s} {row['controller']:30s} {row['status']:20s} "
+                  f"stood={row['standing_again']} "
+                  f"zero-foot={row.get('trace_zero_foot_contact_s', 0):.3f}s "
+                  f"longest={row.get('trace_max_continuous_zero_foot_contact_s', 0):.3f}s", flush=True)
     write_csv(a.output / "summary.csv", rows)
     print(f"Saved traces, QP captures, summary and provenance in {a.output}")
     print("Contact loss (<4 feet) is NOT flight; even zero foot contacts may coincide with other ground contact.")

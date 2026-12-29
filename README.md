@@ -200,7 +200,7 @@ See the [validation protocol](experiments/lqr_v3_validation.md) for the fixed sc
 
 ### Research corrections — audit and diagnostics
 
-See the [correction plan](docs/research_corrections.md) and its complete run commands. This branch records the numerical QP problems causing stops, distinguishes partial contact loss from zero-foot-contact duration, and recalculates ideal delayed-wrench eigenvalues. It does not claim the delay discrepancy is resolved or replace the live solver.
+See the [correction plan](docs/research_corrections.md) and its complete run commands. This branch records the numerical QP problems causing stops, distinguishes partial contact loss from zero-foot-contact duration, and recalculates ideal delayed-wrench eigenvalues. It does not claim the delay discrepancy is resolved or replace the live solver. An opt-in paired stance-motor constraint correction can be tested with `python3 -m experiments.research_diagnostics --stance-bounds-comparison --output results/stance_bounds_comparison`; the original formulation remains the default.
 
 ## 3. Controller architecture
 

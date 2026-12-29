@@ -48,13 +48,14 @@ def axis_scales(factors):
     return q, r
 
 
-def controller_factory(profile):
+def controller_factory(profile, *, stance_only_bounds=False):
     if profile.force_scales is None or profile.pd_gains is not None:
         raise ValueError("expected an LQR profile")
     q, r = axis_scales(profile.force_scales)
 
     def build(model, data):
-        ctrl = WrenchLQR2(model, data, VERSION_2)
+        ctrl = (WrenchLQR2(model, data, VERSION_2, stance_only_bounds=True)
+                if stance_only_bounds else WrenchLQR2(model, data, VERSION_2))
         if tuple(profile.force_scales) != (1., 1., 1.):
             system = standing_model("wrench", "planted").discretize(DT)
             ctrl.K = discrete_lqr(system.A, system.B, q, r)
@@ -64,13 +65,14 @@ def controller_factory(profile):
     return build
 
 
-def options(profile):
+def options(profile, *, stance_only_bounds=False):
     if profile.pd_gains is not None:
-        if profile.force_scales is not None:
-            raise ValueError("mixed PD and LQR profile")
+        if profile.force_scales is not None or stance_only_bounds:
+            raise ValueError("PD profile cannot use LQR force-allocation options")
         kp, kd = profile.pd_gains
         return dict(gravity=True, kp=kp, kd=kd)
-    return dict(gravity=False, controller_factory=controller_factory(profile))
+    return dict(gravity=False, controller_factory=controller_factory(profile,
+                                                                     stance_only_bounds=stance_only_bounds))
 
 
 def run_case(case, profile):
@@ -155,3 +157,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

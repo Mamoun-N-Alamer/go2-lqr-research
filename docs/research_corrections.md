@@ -148,3 +148,45 @@ tar -czf "${RUN}.tar.gz" "$RUN" "${RUN}_delay.csv"
 No full Go2 reruns were executed when this code was prepared; local checks
 covered the capture/replay math, actual toy-scene contact forces, wrapped
 yaw, trace timing, unchanged profile definitions and nominal delay model.
+
+## Paired stance-motor constraint correction
+
+The contact allocator originally includes torque bounds for all twelve
+motors even after removing the lifted feet's force variables. For a
+lifted leg whose joint columns in the active contact Jacobian are zero,
+an out-of-range bias torque can make a zero-row inequality impossible.
+This is a formulation issue; a different solver cannot make that
+inequality feasible. The stance-only option retains the unilateral
+contact/friction pyramid and the stance-leg motor torque inequalities,
+checks that the omitted joint columns are zero (up to 1e-10), and leaves
+the existing swing PD and final clipping of all twelve commands in place.
+It does not relax motor limits or change gains, the force cost, or SLSQP.
+It does not guarantee feasibility for the stance-leg constraints or
+stability after a contact transition. The baseline remains the default.
+
+Compare the nine original diagnostic jobs against the opt-in option
+(eighteen total, same scenario and controller gains in each pair).
+Corrected runs carry the suffix `_stance_bounds` in the summary and
+directory names. Compare actual standing status, stops, contact and
+torque traces, and any newly captured infeasible QPs; do not interpret
+removal of a solver stop alone as successful recovery.
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch test/research-corrections
+git pull --ff-only
+source .venv/bin/activate
+python3 -m unittest discover -s tests -v
+mkdir -p results
+RUN="results/stance_bounds_comparison_$(date +%Y%m%d_%H%M%S)"
+python3 -m experiments.research_diagnostics --stance-bounds-comparison --output "$RUN"
+python3 -m experiments.qp_replay "$RUN" --osqp --json "$RUN/qp_replay_osqp.json"
+tar -czf "${RUN}.tar.gz" "$RUN"
+```
+
+The optional replay command requires OSQP (see earlier install command).
+New synthetic tests exercise the impossible lifted-leg constraint,
+unchanged four-contact result, coupling guard, genuinely infeasible
+stance constraint, zero-contact case, and opt-in behavior. Full Go2
+paired simulation validation remains pending. Do not deploy on hardware.

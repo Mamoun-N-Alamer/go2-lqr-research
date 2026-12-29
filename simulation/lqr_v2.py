@@ -35,11 +35,16 @@ SWING_KP, SWING_KD = 30.0, 1.0  # N m/rad, N m s/rad, for a lifted leg
 REGULARIZATION = 1e-4    # same as version 1
 
 
-def plan_forces(wrench, feet, J, bias, lower, upper, mu, reference, stance, vertical_weight):
+def plan_forces(wrench, feet, J, bias, lower, upper, mu, reference, stance, vertical_weight, *,
+                stance_only_bounds=False):
     """Forces (4, 3) for the feet in `stance`; the other feet get zero.
 
     Same cost and limits as version 1: friction pyramid, feet only push, and
-    torques within the motor limits. Returns (forces, constrained).
+    torques within the motor limits. In the opt-in corrected formulation,
+    constrain stance motors only after checking that the active contact
+    Jacobian has no coupling into swing motors. The caller still clips all
+    twelve commanded torques, including swing PD. Legacy remains the default.
+    Returns (forces, constrained).
     """
     forces = np.zeros((4, 3))
     if not stance.any():
@@ -55,8 +60,16 @@ def plan_forces(wrench, feet, J, bias, lower, upper, mu, reference, stance, vert
     H = F.T @ F + REGULARIZATION * np.eye(3 * count)
     b = F.T @ (wrench * weight) + REGULARIZATION * reference
     cone = np.array([[1, 1, -mu], [1, -1, -mu], [-1, 1, -mu], [-1, -1, -mu], [0, 0, -1]])
-    C = np.vstack([np.kron(np.eye(count), cone), J.T, -J.T])
-    limit = np.concatenate([np.zeros(5 * count), bias - lower, upper - bias])
+    # Feet on separate Go2 legs have disjoint joint columns. A stance force
+    # cannot change a lifted leg's bias torque; a negative bound on a zero
+    # row would make the allocation infeasible. Swing PD is clipped separately.
+    motor_mask = use if stance_only_bounds else np.ones(12, dtype=bool)
+    if stance_only_bounds and np.any(np.abs(J[:, ~use]) > 1e-10):
+        raise ValueError("active contact Jacobian couples to a swing motor; cannot drop its constraint")
+    J_bounds = J[:, motor_mask]
+    C = np.vstack([np.kron(np.eye(count), cone), J_bounds.T, -J_bounds.T])
+    limit = np.concatenate([np.zeros(5 * count),
+                            (bias - lower)[motor_mask], (upper - bias)[motor_mask]])
     f = np.linalg.solve(H, b)
     constrained = bool(np.any(C @ f > limit + 1e-8))
     if constrained:
@@ -70,6 +83,7 @@ def plan_forces(wrench, feet, J, bias, lower, upper, mu, reference, stance, vert
                                  limit=limit, x0=reference, candidate=f,
                                  stance=stance, wrench=wrench, feet=feet, J=J,
                                  bias=bias, lower=lower, upper=upper, mu=mu,
+                                 motor_constraint_mask=motor_mask,
                                  solver_status=result.status,
                                  solver_success=result.success)
     forces[stance] = f.reshape(count, 3)
@@ -77,12 +91,13 @@ def plan_forces(wrench, feet, J, bias, lower, upper, mu, reference, stance, vert
 
 
 class WrenchLQR2(WrenchLQR):
-    def __init__(self, model, data, changes=VERSION_2):
+    def __init__(self, model, data, changes=VERSION_2, *, stance_only_bounds=False):
         super().__init__(model, data)
         unknown = set(changes) - set(CHANGES)
         if unknown:
             raise ValueError(f"unknown changes: {sorted(unknown)}")
         self.changes = frozenset(changes)
+        self.stance_only_bounds = bool(stance_only_bounds)
         self.foot_ids = [model.geom(foot).id for foot in FEET]
         self.qadr = np.array([model.jnt_qposadr[model.actuator_trnid[a, 0]] for a in self.act])
         self.q_ref = data.qpos[self.qadr].copy()
@@ -117,7 +132,8 @@ class WrenchLQR2(WrenchLQR):
         stance = self.touching() if "contact" in self.changes else np.ones(4, dtype=bool)
         forces, constrained = plan_forces(
             wrench, feet - p, J, bias, self.lower, self.upper, self.params.foot_friction,
-            self.f0, stance, VERTICAL_WEIGHT if "vertical" in self.changes else 1.0)
+            self.f0, stance, VERTICAL_WEIGHT if "vertical" in self.changes else 1.0,
+            stance_only_bounds=self.stance_only_bounds)
         torque = bias - J.T @ forces.ravel()
         swing = np.repeat(~stance, 3)
         torque[swing] += (SWING_KP * (self.q_ref - self.data.qpos[self.qadr])
@@ -138,7 +154,8 @@ class WrenchLQR2(WrenchLQR):
 
 
     def diagnostics(self):
-        return super().diagnostics() | {"swing_saturated_samples": self.swing_saturated_samples}
+        return super().diagnostics() | {"swing_saturated_samples": self.swing_saturated_samples,
+                                        "stance_only_bounds": self.stance_only_bounds}
 
 
 def lqr2(changes=VERSION_2):
