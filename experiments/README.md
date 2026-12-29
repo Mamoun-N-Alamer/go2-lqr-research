@@ -25,3 +25,5 @@ Record protocol, robot configuration, dependency commits, sample time, controlle
 | `lqr_v2_gain_study.md` | Protocol, exact commands, metrics and review criteria for the phase 2 study |
 | `matched_dlqr_failure_study.py`, `plot_matched_dlqr_failures.py` | Traces, event order and figures for three cases of the matched DLQR study, with the archived gains |
 | `results/noor/matched_dlqr_diagnostics/` | Findings, event table, nearby conditions and figures of that study |
+| `integral_action_study.py`, `plot_integral_action.py` | Integral action for payload errors: choice of the integral time, test on new cases, follow-up and figures |
+| `results/noor/integral_action/` | Findings, every run, figures and the copies saved before the test |
