@@ -10,3 +10,4 @@ State-space analysis, continuous/discrete LQR design, model verification and plo
 |---|---|
 | `standing_model.m` | Function returning the standing model matrices; compares its A and B with the Python ones |
 | `standing_model_data.json` | Generated model data and reference matrices; do not edit by hand |
+| `matched_dlqr_failure_plots.m` | Figures of the matched DLQR failure study from its trace files; the same as the Python ones |
