@@ -2,7 +2,9 @@
 
 A collaborative mechatronics research project on **standing stabilization and disturbance rejection in the Unitree Go2 quadruped**. We are comparing joint PD control with model-based optimal control (LQR), using MuJoCo before any supervised hardware experiments.
 
-**Current phase:** Simulation-only research correction and diagnostics. The existing PD, V1/V2 and V3 candidate configurations and historical trial data are preserved. No controller is approved for hardware.
+**Current phase:** Simulation-only matched body-PD/DLQR comparison and failure-mode diagnostics. The existing PD, V1/V2 and V3 candidate configurations and historical trial data are preserved. No controller is approved for hardware.
+
+**Latest checkpoint (29 Dec 2026):** [Research handoff and Noor's tasks](docs/noor_handoff_2026-12-29.md) · [Measured experiment data](experiments/results/2026-12-29) · [Matched tuning protocol](docs/matched_dlqr_study.md) · [MuJoCo viewer demos](docs/matched_dlqr_viewer.md).
 
 ## Team
 
@@ -11,7 +13,7 @@ A collaborative mechatronics research project on **standing stabilization and di
 
 ## Repository branches
 
-All branches have different purposes. The README is shared across them; switch to the relevant branch before running a command listed below.
+All branches have different purposes. Switch to the relevant branch before running a command listed below.
 
 | Branch | Purpose | Current status |
 | --- | --- | --- |
@@ -19,11 +21,14 @@ All branches have different purposes. The README is shared across them; switch t
 | [`feature/pd-standing-baseline`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/pd-standing-baseline) | Joint PD and gravity compensation, 500 Hz simulation, gain tuning, repeatable pushes and payload/delay tests | Baseline implemented; 36 reference cases, 18 tests reported |
 | [`feature/standing-model`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/standing-model) | Rigid and planted-feet models, 12-state A/B/C/D matrices, stability and LQR analysis, MATLAB export | Python model validated; 20 tests reported; MATLAB execution pending |
 | [`feature/lqr-standing-prototype`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/lqr-standing-prototype) | Integration of the PD bench and mathematical model with discrete LQR, constrained foot-force allocation and MuJoCo motor commands | First prototype tested; 38 combined tests passed in headless validation; comparison reproduced on a second laptop |
-
 | [`feature/research-experiments`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/research-experiments) | Shared PD/LQR research analysis, trace export, MATLAB figures and experiment handoff | Experiments 1–4 analyzed; Noor's later experiments 5–8 are on the V2 branch |
 | [`test/lqr-v2`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2) | Contact-aware force allocation and foot-relative horizontal position | Experimental V2, simulation only |
 | [`test/lqr-v2-tuned`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2-tuned) | Architecture × gain tuning, axis-selective LQR and frozen V3 candidate validation against PD | Experimental candidate screens; no controller defaults changed |
 | [`test/research-corrections`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/research-corrections) | Audit corrections, contact and motor traces, captured QP replay and delay analysis | Diagnostic branch; no controller gains or solver defaults changed |
+| [`test/foot-relative-velocity`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/foot-relative-velocity) | Horizontal velocity frame ablation with V3 gains | 24 simulations; world-rate reference retained |
+| [`test/body-pd-ablation`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/body-pd-ablation) | Joint PD vs inherited diagonal body PD vs full V3 | 48 trials |
+| [`test/independent-body-pd`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/independent-body-pd) | Independent discrete pole-placement body PD | 90 trials; 12/12 standing on its first validation set |
+| [`test/matched-dlqr-tuning`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/matched-dlqr-tuning) | Matched six-candidate DLQR/Pole-PD comparison, viewer, dated evidence and handoff | 78 trials; fresh validation: V3 9/12, independent PD 10/12, selected DLQR 8/12 standing |
 
 The LQR integration branch contains both feature branches so we can compare controllers on the same test bench. It has not been merged into `main`.
 
@@ -201,6 +206,21 @@ See the [validation protocol](experiments/lqr_v3_validation.md) for the fixed sc
 ### Research corrections — audit and diagnostics
 
 See the [correction plan](docs/research_corrections.md) and its complete run commands. This branch records the numerical QP problems causing stops, distinguishes partial contact loss from zero-foot-contact duration, and recalculates ideal delayed-wrench eigenvalues. It does not claim the delay discrepancy is resolved or replace the live solver. An opt-in paired stance-motor constraint correction can be tested with `python3 -m experiments.research_diagnostics --stance-bounds-comparison --output results/stance_bounds_comparison`; the original formulation remains the default.
+
+### Latest checkpoint — matched DLQR, independent body PD and failure diagnostics
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch test/matched-dlqr-tuning
+git pull --ff-only
+source .venv/bin/activate
+python3 -m unittest discover -s tests -v
+RUN="results/matched_dlqr_$(date +%Y%m%d_%H%M%S)"
+python3 -m experiments.matched_dlqr_study --output "$RUN"
+```
+
+The measured data and gain selections are committed under [dated results](experiments/results/2026-12-29). The benchmark code and original controllers are frozen. See [Noor's assignment](docs/noor_handoff_2026-12-29.md) for targeted diagnostics and the [viewer instructions](docs/matched_dlqr_viewer.md) for illustrative historical cases. All results remain simulation-only.
 
 ## 3. Controller architecture
 

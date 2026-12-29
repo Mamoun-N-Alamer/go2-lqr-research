@@ -1,0 +1,30 @@
+[
+  {
+    "capture": "results/research_diagnostics_20261229_142908/center_delay_38ms__v3_candidate/qp_failure.npz",
+    "error": "force plan failed: Positive directional derivative for linesearch",
+    "case": "center_delay_38ms",
+    "controller": "v3_candidate",
+    "dim": 3,
+    "hessian_min_eigenvalue": 0.001211111111111112,
+    "initial_violation": 0.1085367786032343,
+    "returned_violation": 0.1085367786032343,
+    "returned_objective": -56.58075068837418,
+    "feasibility_status": 2,
+    "feasibility_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+    "feasible_point_violation": null
+  },
+  {
+    "capture": "results/research_diagnostics_20261229_142908/combined_low_mu__v3_candidate/qp_failure.npz",
+    "error": "force plan failed: Positive directional derivative for linesearch",
+    "case": "combined_low_mu",
+    "controller": "v3_candidate",
+    "dim": 3,
+    "hessian_min_eigenvalue": 0.001211111111111112,
+    "initial_violation": 4.698781778519233,
+    "returned_violation": 1.2129196994253313,
+    "returned_objective": -19.124234839758238,
+    "feasibility_status": 2,
+    "feasibility_message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+    "feasible_point_violation": null
+  }
+]

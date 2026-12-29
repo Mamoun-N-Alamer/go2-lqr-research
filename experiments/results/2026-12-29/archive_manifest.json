@@ -1,0 +1,261 @@
+{
+  "note": "Manifest records the original uploaded archive hashes. CSV/results JSON are preserved byte-for-byte; provenance.json only replaces the absolute home-directory prefix with a repo-relative path and normalizes formatting. Identical duplicate pole-study upload omitted. Raw per-step traces and binary diagnostics remain in original archives.",
+  "archives": [
+    {
+      "archive": "body_pd_20261229_162452.tar.gz",
+      "sha256": "f7793ebc32a007e14058e4587ad2c38f1237c058c5f24a16c0349653795f2c99",
+      "bytes": 11414,
+      "published_files": [
+        "experiments/results/2026-12-29/body_pd_20261229_162452/summary.csv",
+        "experiments/results/2026-12-29/body_pd_20261229_162452/provenance.json",
+        "experiments/results/2026-12-29/body_pd_20261229_162452/gains.json"
+      ],
+      "omitted_trace_or_binary_files": []
+    },
+    {
+      "archive": "body_pd_poles_20261229_164039.tar.gz",
+      "sha256": "8b59635b465481362fa1f222ae5c78cd396849208f9e29ff98be1ffa2555e437",
+      "bytes": 24240,
+      "published_files": [
+        "experiments/results/2026-12-29/body_pd_poles_20261229_164039/development.csv",
+        "experiments/results/2026-12-29/body_pd_poles_20261229_164039/provenance.json",
+        "experiments/results/2026-12-29/body_pd_poles_20261229_164039/selection.json",
+        "experiments/results/2026-12-29/body_pd_poles_20261229_164039/validation.csv",
+        "experiments/results/2026-12-29/body_pd_poles_20261229_164039/gains.json"
+      ],
+      "omitted_trace_or_binary_files": []
+    },
+    {
+      "archive": "delay_response_20261229_145401.tar.gz",
+      "sha256": "e34502077ff326973e9884559fba8875a15d4edfd8b8462dd1069f60ae1ad32b",
+      "bytes": 28399708,
+      "published_files": [
+        "experiments/results/2026-12-29/delay_response_20261229_145401/summary.csv",
+        "experiments/results/2026-12-29/delay_response_20261229_145401/provenance.json",
+        "experiments/results/2026-12-29/delay_response_20261229_145401/tiny_pulse_pairs.csv",
+        "experiments/results/2026-12-29/delay_response_20261229_145401_damping/radius.csv",
+        "experiments/results/2026-12-29/delay_response_20261229_145401_damping/matrices.json"
+      ],
+      "omitted_trace_or_binary_files": [
+        "results/delay_response_20261229_145401/mass_0kg_delay_16ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_32ms_force_60N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_32ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_16ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_16ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_0ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_12ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_10ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_34ms_force_60N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_12ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_10ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_0ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_0ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_32ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_12ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_34ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_24ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_0ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_24ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_24ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_12ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_34ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_32ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_16ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_34ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_10ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_32ms_force_2N/trace.csv",
+        "results/delay_response_20261229_145401/mass_0kg_delay_34ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_24ms_force_0N/trace.csv",
+        "results/delay_response_20261229_145401/mass_5kg_delay_10ms_force_0N/trace.csv"
+      ]
+    },
+    {
+      "archive": "matched_dlqr_20261229_211812.tar.gz",
+      "sha256": "14fad44eed5aee73d301d3b224e963ddd4b46b93b5411c0cbb7d91281ab08970",
+      "bytes": 28022,
+      "published_files": [
+        "experiments/results/2026-12-29/matched_dlqr_20261229_211812/development.csv",
+        "experiments/results/2026-12-29/matched_dlqr_20261229_211812/provenance.json",
+        "experiments/results/2026-12-29/matched_dlqr_20261229_211812/selection.json",
+        "experiments/results/2026-12-29/matched_dlqr_20261229_211812/validation.csv",
+        "experiments/results/2026-12-29/matched_dlqr_20261229_211812/matched_metrics.json",
+        "experiments/results/2026-12-29/matched_dlqr_20261229_211812/gains.json"
+      ],
+      "omitted_trace_or_binary_files": []
+    },
+    {
+      "archive": "oscillation_diagnostics_20261229_154422.tar.gz",
+      "sha256": "41fc370ff2c18f7c6bfa271246d07c7e0f1cc1258058b424424eea0e7731f396",
+      "bytes": 9231232,
+      "published_files": [
+        "experiments/results/2026-12-29/oscillation_diagnostics_20261229_154422/summary.csv",
+        "experiments/results/2026-12-29/oscillation_diagnostics_20261229_154422/provenance.json"
+      ],
+      "omitted_trace_or_binary_files": [
+        "results/oscillation_diagnostics_20261229_154422/mass_5kg_delay_34ms_force_59N/trace.csv",
+        "results/oscillation_diagnostics_20261229_154422/mass_5kg_delay_34ms_force_60N/trace.csv",
+        "results/oscillation_diagnostics_20261229_154422/mass_5kg_delay_32ms_force_59N/trace.csv",
+        "results/oscillation_diagnostics_20261229_154422/mass_5kg_delay_34ms_force_58N/trace.csv"
+      ]
+    },
+    {
+      "archive": "push_boundary_20261229_153931.tar.gz",
+      "sha256": "b5e7240b9743df639c0982fbed03ad0782ec21307b10c073d23277154e9df213",
+      "bytes": 7792284,
+      "published_files": [
+        "experiments/results/2026-12-29/push_boundary_20261229_153931/summary.csv",
+        "experiments/results/2026-12-29/push_boundary_20261229_153931/provenance.json"
+      ],
+      "omitted_trace_or_binary_files": [
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_59N/trace.csv",
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_54N/trace.csv",
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_51N/trace.csv",
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_53N/trace.csv",
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_55N/trace.csv",
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_52N/trace.csv",
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_57N/trace.csv",
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_56N/trace.csv",
+        "results/push_boundary_20261229_153931/mass_5kg_delay_34ms_force_58N/trace.csv"
+      ]
+    },
+    {
+      "archive": "relative_velocity_20261229_155834.tar.gz",
+      "sha256": "96c866880f5e3c45e964bd929da2a909b5ddb3dd5cd249b8e4fdf2f1c25e22df",
+      "bytes": 34806137,
+      "published_files": [
+        "experiments/results/2026-12-29/relative_velocity_20261229_155834/summary.csv",
+        "experiments/results/2026-12-29/relative_velocity_20261229_155834/provenance.json"
+      ],
+      "omitted_trace_or_binary_files": [
+        "results/relative_velocity_20261229_155834/rear_5kg__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_58N_34ms__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/rear_5kg__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_60N_30ms__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/left_180N__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/forward_240N_22ms__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/left_180N__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_59N_32ms__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_59N_34ms__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/forward_220N__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_59N_34ms__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/backward_300N__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_static_34ms__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_60N_34ms__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_59N_32ms__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_58N_34ms__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_60N_30ms__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/nominal_10ms__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/nominal_10ms__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_static_34ms__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/backward_300N__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/forward_240N_22ms__v3_world_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/forward_220N__v3_relative_velocity/trace.csv",
+        "results/relative_velocity_20261229_155834/center_60N_34ms__v3_world_velocity/trace.csv"
+      ]
+    },
+    {
+      "archive": "research_diagnostics_20261229_142908.tar.gz",
+      "sha256": "fca3a9e30c4391286e99d2fcda071cca0438facac35c1a4228aa7c2a79eeb880",
+      "bytes": 11295746,
+      "published_files": [
+        "experiments/results/2026-12-29/research_diagnostics_20261229_142908/summary.csv",
+        "experiments/results/2026-12-29/research_diagnostics_20261229_142908/qp_replay_osqp.json",
+        "experiments/results/2026-12-29/research_diagnostics_20261229_142908/provenance.json",
+        "experiments/results/2026-12-29/research_diagnostics_20261229_142908/qp_replay_scipy.json",
+        "experiments/results/2026-12-29/research_diagnostics_20261229_142908_delay.csv"
+      ],
+      "omitted_trace_or_binary_files": [
+        "results/research_diagnostics_20261229_142908/archived_forward_480N__v2_original/trace.csv",
+        "results/research_diagnostics_20261229_142908/forward_240N_22ms__v2_original/trace.csv",
+        "results/research_diagnostics_20261229_142908/center_delay_32ms__v3_candidate/trace.csv",
+        "results/research_diagnostics_20261229_142908/center_delay_34ms__v3_candidate/trace.csv",
+        "results/research_diagnostics_20261229_142908/forward_240N_22ms__v3_candidate/trace.csv",
+        "results/research_diagnostics_20261229_142908/center_delay_38ms__v3_candidate/trace.csv",
+        "results/research_diagnostics_20261229_142908/center_delay_38ms__v3_candidate/qp_failure.npz",
+        "results/research_diagnostics_20261229_142908/archived_backward_580N__v2_original/trace.csv",
+        "results/research_diagnostics_20261229_142908/front_7kg__v3_candidate/trace.csv",
+        "results/research_diagnostics_20261229_142908/combined_low_mu__v3_candidate/trace.csv",
+        "results/research_diagnostics_20261229_142908/combined_low_mu__v3_candidate/qp_failure.npz"
+      ]
+    },
+    {
+      "archive": "stance_bounds_comparison_20261229_144444.tar.gz",
+      "sha256": "7d8d83a22e3e80a7db385761c5cb8ab38e9d7f67d711df8851d8df10626a595d",
+      "bytes": 22600806,
+      "published_files": [
+        "experiments/results/2026-12-29/stance_bounds_comparison_20261229_144444/summary.csv",
+        "experiments/results/2026-12-29/stance_bounds_comparison_20261229_144444/qp_replay_osqp.json",
+        "experiments/results/2026-12-29/stance_bounds_comparison_20261229_144444/provenance.json"
+      ],
+      "omitted_trace_or_binary_files": [
+        "results/stance_bounds_comparison_20261229_144444/archived_forward_480N__v2_original/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/forward_240N_22ms__v2_original/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/center_delay_32ms__v3_candidate/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/archived_forward_480N__v2_original_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/forward_240N_22ms__v2_original_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/center_delay_32ms__v3_candidate_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/archived_backward_580N__v2_original_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/center_delay_38ms__v3_candidate_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/center_delay_34ms__v3_candidate_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/center_delay_34ms__v3_candidate/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/forward_240N_22ms__v3_candidate_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/forward_240N_22ms__v3_candidate/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/center_delay_38ms__v3_candidate/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/center_delay_38ms__v3_candidate/qp_failure.npz",
+        "results/stance_bounds_comparison_20261229_144444/combined_low_mu__v3_candidate_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/archived_backward_580N__v2_original/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/front_7kg__v3_candidate_stance_bounds/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/front_7kg__v3_candidate/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/combined_low_mu__v3_candidate/trace.csv",
+        "results/stance_bounds_comparison_20261229_144444/combined_low_mu__v3_candidate/qp_failure.npz"
+      ]
+    },
+    {
+      "archive": "torque_delay_audit_20261229_150921.tar.gz",
+      "sha256": "b7c4b4e2c424a15274bed7b4283d9bc6547f4fa28412399d79390e69b7699187",
+      "bytes": 10932231,
+      "published_files": [
+        "experiments/results/2026-12-29/torque_delay_audit_20261229_150921/local_radius.csv",
+        "experiments/results/2026-12-29/torque_delay_audit_20261229_150921/provenance.json",
+        "experiments/results/2026-12-29/torque_delay_audit_20261229_150921/snapshots.json",
+        "experiments/results/2026-12-29/torque_delay_audit_20261229_150921_amplitude/summary.csv",
+        "experiments/results/2026-12-29/torque_delay_audit_20261229_150921_amplitude/provenance.json"
+      ],
+      "omitted_trace_or_binary_files": [
+        "results/torque_delay_audit_20261229_150921/m5_d0_eps1e-05.npz",
+        "results/torque_delay_audit_20261229_150921/m0_d0_eps1e-06.npz",
+        "results/torque_delay_audit_20261229_150921/m0_d34_eps0.0001.npz",
+        "results/torque_delay_audit_20261229_150921/m0_d0_eps0.0001.npz",
+        "results/torque_delay_audit_20261229_150921/m5_d34_eps1e-05.npz",
+        "results/torque_delay_audit_20261229_150921/m5_d0_eps1e-06.npz",
+        "results/torque_delay_audit_20261229_150921/m5_d34_eps1e-06.npz",
+        "results/torque_delay_audit_20261229_150921/m0_d34_eps1e-05.npz",
+        "results/torque_delay_audit_20261229_150921/m5_d0_eps0.0001.npz",
+        "results/torque_delay_audit_20261229_150921/m5_d34_eps0.0001.npz",
+        "results/torque_delay_audit_20261229_150921/m0_d34_eps1e-06.npz",
+        "results/torque_delay_audit_20261229_150921/m0_d0_eps1e-05.npz",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_32ms_force_60N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_34ms_force_60N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_32ms_force_20N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_32ms_force_40N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_34ms_force_30N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_32ms_force_30N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_34ms_force_10N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_34ms_force_20N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_32ms_force_10N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_32ms_force_50N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_34ms_force_50N/trace.csv",
+        "results/torque_delay_audit_20261229_150921_amplitude/mass_5kg_delay_34ms_force_40N/trace.csv"
+      ]
+    },
+    {
+      "archive": "lqr_v3_validation_20261229_112520.csv",
+      "sha256": "a105ecd8a9df0944b53421f1130d5fa5c353f290b1bd611ea155eaf0364e1604",
+      "bytes": 77352,
+      "published_files": [
+        "experiments/results/2026-12-29/lqr_v3_validation_20261229_112520.csv"
+      ],
+      "omitted_trace_or_binary_files": []
+    }
+  ]
+}

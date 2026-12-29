@@ -1,0 +1,26 @@
+{
+  "matched_standing_complete_cases": 7,
+  "cases": [
+    "fresh_center_static_6kg",
+    "fresh_center_static_8kg",
+    "fresh_center_5kg_34ms",
+    "fresh_center_7kg_30ms",
+    "fresh_front_6kg",
+    "fresh_forward_250N",
+    "fresh_low_mu"
+  ],
+  "means": {
+    "dlqr_w1.00_v0.5": {
+      "peak_deg": 1.4721388068597234,
+      "final_height_error_mm": 9.054045520937478,
+      "final_pitch_deg": 0.577481261961662,
+      "rms_torque_Nm": 5.216265274030876
+    },
+    "pole_pd_s1.3_z1.1": {
+      "peak_deg": 0.9668814687774814,
+      "final_height_error_mm": 6.344893117085804,
+      "final_pitch_deg": 0.3837430841803187,
+      "rms_torque_Nm": 5.2305211333377875
+    }
+  }
+}
