@@ -18,3 +18,4 @@ Unit tests for kinematics, dimensions, state estimation, numerical linearization
 - `test_gain_tuning.py`: the tuning rule, the LQR weight changes and the separation of tuning and unseen cases in experiment 7.
 - `test_tuned_heatmap.py`: the before and after comparison of the tuned gains, using made-up cases.
 - `test_lqr_v2.py` (TEST, not approved, can be removed): force plan with lifted feet, position relative to the feet, and a strong forward push with LQR version 2.
+- `test_lqr_v2_gain_study.py`: proposed 2 × 2 study variants, case coverage, scale immutability and failure/status logic; simulation dependencies required for imports.
