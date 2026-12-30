@@ -28,6 +28,7 @@ Each branch has its own README, experiments, run commands and limitations. The i
 | [`test/noor-matched-dlqr-diagnostics`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/noor-matched-dlqr-diagnostics) | Trace and analyze selected failures without retuning. |
 | [`test/integral-action`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/integral-action) | Add height/attitude integrators and test unknown loads. |
 | [`test/dlqi-kalman`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/dlqi-kalman) | Augmented Riccati design and initial state estimation. |
+| [`test/kalman-feedback`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/kalman-feedback) | First zero-delay estimated-body DLQI feedback screen. |
 
 ## 1. Clone and set up (Ubuntu)
 
@@ -55,7 +56,7 @@ Save or stash any uncommitted changes before switching. For example:
 cd ~/go2-lqr-research
 git status
 git fetch origin
-git switch test/dlqi-kalman
+git switch test/kalman-feedback
 git pull --ff-only
 source .venv/bin/activate
 python3 -m unittest discover -s tests -v
