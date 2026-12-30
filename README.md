@@ -1,34 +1,40 @@
-# Go2 LQR Research
+# Go2 standing-control research
 
 **Mamoun Al Amer** ([GitHub](https://github.com/Mamoun-N-Alamer)) and **Noor Habash** ([GitHub](https://github.com/nhabash4)) · German Jordanian University
 
-We study how the Unitree Go2 quadruped can recover its standing posture after pushes and unknown loads, using model-based control in MuJoCo. The goal is standing stability, not returning to an arbitrary floor position.
+Model-based standing control of the Unitree Go2 quadruped in MuJoCo. Our goal is to recover upright posture and body height after pushes and unknown loads, not to return to an arbitrary point on the floor.
 
-**Current research:** discrete LQR (DLQR), contact-aware control, integral action, DLQI and initial Kalman state estimation. These are simulation experiments, not hardware-approved controllers.
+**Current checkpoint:** estimated-body DLQI using a Kalman filter in the nonlinear simulator. The code and plotting tools are on [`test/kalman-feedback`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/kalman-feedback). The estimator feedback screen assumes zero command delay and nominal heading; the force allocator still uses simulation geometry and contacts. **No physical Go2 controller deployment has been approved.**
+
+## Start here
+
+| If you want to… | Open |
+| --- | --- |
+| Understand the mathematics | [Controller reference](CONTROLLERS.md) |
+| Install and run MuJoCo | [Setup](docs/setup.md) |
+| Run or record a demonstration | [Simulation and recording guide](docs/demo_guide.md) |
+| Find an experiment or compare controllers | [Branch guide](docs/branch_guide.md) |
+| Locate measured results and figures | [Results and reproducibility](docs/results_guide.md) |
+| Understand what remains to be done | [Research roadmap](docs/roadmap.md) |
+| Contribute with Noor or Mamoun | [Collaboration workflow](CONTRIBUTING.md) |
 
 ## Research branches
 
-Each branch has its own README, experiments, run commands and limitations. The index is ordered by research topic and progression; it is not a Git merge history.
+The main line of research is shown below. All 17 branches, including the independent PD studies, robustness tests and diagnostic branches, are indexed in the [full branch guide](docs/branch_guide.md).
 
-| Branch | What we studied |
+| Stage | Branch |
 | --- | --- |
-| [`main`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/main) | Shared setup, read-only telemetry and project index. |
-| [`feature/pd-standing-baseline`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/pd-standing-baseline) | Joint PD, gravity feedforward and repeatable standing tests. |
-| [`feature/standing-model`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/standing-model) | 12-state model, equilibrium, stability and MATLAB export. |
-| [`feature/lqr-standing-prototype`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/lqr-standing-prototype) | First constrained body-wrench DLQR in MuJoCo. |
-| [`feature/research-experiments`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/research-experiments) | Delay, recovery time, time response and payload plots. |
-| [`feature/noor-experiments`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/noor-experiments) | Control effort, push limits, gain tuning and heatmaps. |
-| [`test/lqr-v2`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2) | Active contacts and foot-relative horizontal position. |
-| [`test/lqr-v2-tuned`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2-tuned) | Height stiffness tuning and held-out robustness screen. |
-| [`test/research-corrections`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/research-corrections) | Contact, solver, torque-limit and delay diagnostics. |
-| [`test/foot-relative-velocity`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/foot-relative-velocity) | Compare world-frame and foot-relative velocity feedback. |
-| [`test/body-pd-ablation`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/body-pd-ablation) | Compare matched body PD and V3 using the same allocator. |
-| [`test/independent-body-pd`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/independent-body-pd) | Design and validate pole-placement body PD. |
-| [`test/matched-dlqr-tuning`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/matched-dlqr-tuning) | Equal candidate-count tuning and fresh validation. |
-| [`test/noor-matched-dlqr-diagnostics`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/noor-matched-dlqr-diagnostics) | Trace and analyze selected failures without retuning. |
-| [`test/integral-action`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/integral-action) | Add height/attitude integrators and test unknown loads. |
-| [`test/dlqi-kalman`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/dlqi-kalman) | Augmented Riccati design and initial state estimation. |
-| [`test/kalman-feedback`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/kalman-feedback) | First zero-delay estimated-body DLQI feedback screen. |
+| Shared foundation | [`main`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/main) |
+| Joint PD and gravity | [`feature/pd-standing-baseline`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/pd-standing-baseline) |
+| Mathematical model | [`feature/standing-model`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/standing-model) |
+| V1 · Body-wrench DLQR | [`feature/lqr-standing-prototype`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/lqr-standing-prototype) |
+| V2 · Contact-aware stance | [`test/lqr-v2`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2) |
+| V3 · Vertical tuning | [`test/lqr-v2-tuned`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/lqr-v2-tuned) |
+| V3 + I · Integral action | [`test/integral-action`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/integral-action) |
+| DLQI · Augmented design | [`test/dlqi-kalman`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/dlqi-kalman) |
+| Kalman · Estimated-body feedback | [`test/kalman-feedback`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/kalman-feedback) |
+
+**Benchmarks:** [experiments 1–4](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/research-experiments) and [experiments 5–8](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/feature/noor-experiments). See the branch guide for the research corrections, independent body PD, matched tuning and failure-diagnosis branches.
 
 ## 1. Clone and set up (Ubuntu)
 
@@ -50,7 +56,7 @@ If you already have the repository, reuse your existing simulator and virtual en
 
 ## 2. Open the latest research branch
 
-Save or stash any uncommitted changes before switching. For example:
+Save or stash uncommitted changes before switching. For an existing cloned repository:
 
 ```bash
 cd ~/go2-lqr-research
@@ -62,21 +68,19 @@ source .venv/bin/activate
 python3 -m unittest discover -s tests -v
 ```
 
-Follow that branch's README for its specific experiments. Standalone simulation does not require the hardware SDK.
+Open a single estimated-body DLQI simulation:
+
+```bash
+python3 -m experiments.kalman_feedback_study \
+    --show dlqi_estimated --case unloaded_left_30N --slow 3
+```
+
+The full [branch README](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/kalman-feedback) explains the nominal and payload screens, figure exports and caveats. Standalone simulation does not need the hardware SDK or a connected robot.
 
 ## Research direction
 
-- Establish reproducible comparisons between joint PD, body PD and optimal control.
-- Quantify the effect of contact, delay, payload, friction and measurement uncertainty.
-- Evaluate integral action and state estimation; then validate on a supervised physical Go2 only after safety review.
-- Prepare a research report, paper and presentation with traceable results and limitations.
+We compare joint PD, independently tuned body PD and model-based optimal controllers with matched conditions and consistent metrics. We keep failures, reference gains and experiment provenance, and distinguish development cases from held-out validation. Next: investigate estimator bias, contact slip, latency, friction and randomized conditions; then study constrained MPC and supervised hardware validation.
 
-## Project documents
+The project is working research, not a product or a demonstrated hardware controller. The reports and results do not establish universal superiority of any controller. See [results and reproducibility](docs/results_guide.md) before using figures in a report or paper.
 
-- [Controller reference: equations, gain design and experimental findings](CONTROLLERS.md)
-- [Setup guide](docs/setup.md)
-- [Original research roadmap](docs/roadmap.md)
-- [Contributing](CONTRIBUTING.md)
-- [Previous detailed README (historical reference)](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/a75868e1019e42f0d2213f88a1e6a407eb70bd0d/README.md)
-
-Keep baseline and experimental branches separate. Preserve failed trials and provenance, and do not interpret deterministic simulation pass counts as reliability probabilities.
+[Earlier detailed README (historical reference)](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/a75868e1019e42f0d2213f88a1e6a407eb70bd0d/README.md).

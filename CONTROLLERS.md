@@ -408,7 +408,7 @@ The observability matrix is $\mathcal O=[C^T,(CA_d)^T,\ldots,(CA_d^{11})^T]^T$. 
 
 In the code the filter starts from a zero mean, and the noise covariances are assumed, not hardware-calibrated. Simulation reads named IMU quaternion, gyro and motor sensors, transforms gyro to world axes and uses the previous planned wrench as a proxy for applied wrench. The accelerometer and gyro-bias states are not included.
 
-**Current status:** the ideal linear estimated-state DLQI test closes the loop using $\hat x$. In nonlinear MuJoCo, the zero-delay observer runs in shadow mode: it logs estimates alongside exact simulated state but never commands motors. This is not a validated nonlinear LQG controller.
+**Current status:** the initial [DLQI/Kalman branch](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/dlqi-kalman) closes the feedback loop in the ideal linear plant and runs the observer in shadow mode in nonlinear MuJoCo. The subsequent [Kalman feedback branch](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/kalman-feedback) implements nonlinear zero-delay estimated-body DLQI: the same corrected estimate is used for the wrench law and height/roll/pitch integrators, with no exact-body-state fallback. The allocator still uses simulator contact geometry, stance detection and joint bias. It is not a fully sensor-only hardware controller, a calibrated estimator, or a validated nonlinear LQG system. See the [matched protocol](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/test/kalman-feedback/docs/kalman_feedback.md).
 
 Source: [Kalman code](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/test/dlqi-kalman/controllers/standing_kalman.py) and [shadow observer](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/test/dlqi-kalman/simulation/standing_observer.py).
 
@@ -422,7 +422,7 @@ Source: [Kalman code](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/t
 | DLQI, exact state | -0.0002 | -0.0001 |
 | DLQI, Kalman estimate | -0.0484 | -0.0345 |
 
-For the estimated-state trial, the late-window pitch RMSE was 0.0359°, versus 0.2846° for raw noisy pitch; height-estimation RMSE was 0.0601 mm. These are seeded, idealized linear results under assumed covariances, not real sensor specifications. The nine-case nonlinear DLQI protocol and shadow-observer study are implemented in the repository. This public reference deliberately does not include unpublished nonlinear measurements.
+For the estimated-state trial, the late-window pitch RMSE was 0.0359°, versus 0.2846° for raw noisy pitch; height-estimation RMSE was 0.0601 mm. These are seeded, idealized linear results under assumed covariances, not real sensor specifications. The nine-case nonlinear DLQI protocol and shadow-observer study are implemented in the earlier branch. A subsequent eight-condition exact/estimated-body nonlinear screen and plotting tools are implemented on the Kalman feedback branch. The public evidence index distinguishes archived data from local runs pending review. This reference deliberately does not include unpublished nonlinear measurements.
 
 | Controller family | Main strength | Main limitation |
 |---|---|---|
@@ -476,5 +476,8 @@ python3 -m experiments.lqi_kalman_study --show dlqi --case rear_static
 | [Matched DLQR](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/matched-dlqr-tuning) | `controllers/dlqr_tuning.py` |
 | [Integral action](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/integral-action) | `simulation/integral_action.py` |
 | [DLQI / Kalman](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/dlqi-kalman) | `controllers/dlqi.py`, `controllers/standing_kalman.py` |
+| [Estimated-body DLQI](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/kalman-feedback) | `controllers/estimated_feedback.py`, `simulation/kalman_feedback.py`, `experiments/kalman_feedback_study.py` |
+
+For current MuJoCo demonstrations and exact/estimated comparison, use the [simulation and recording guide](docs/demo_guide.md). For data availability and reproducibility, use the [results guide](docs/results_guide.md).
 
 The mathematical reference is based on the committed project source and published simulation results as of the checkpoint date. The repository index preserves the original branches and historical documentation. No controller gain is changed by this reference.
