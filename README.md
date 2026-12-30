@@ -1,44 +1,47 @@
-# Go2 Research — DLQI and Kalman state estimation
+# Go2 Research — Kalman estimated-body feedback
 
-**Branch:** `test/dlqi-kalman`
+**Branch:** `test/kalman-feedback`
 
-Design true discrete LQI and begin replacing ideal state measurements with estimates.
+First nonlinear closed-loop DLQI experiment using a Kalman body-state estimate rather than ideal simulator body state.
 
-## What we did
+## What changed
 
-- Augment the 12-state standing model with three integral errors: height, roll and pitch.
-- Solve the discrete Riccati equation for the 15-state system; allocate feasible wrench forces with conditional integration.
-- Implement a linear Kalman filter using IMU-like and joint measurements; test ideal linear feedback and record nonlinear shadow estimates.
+- Keep the original DLQI gains, nominal gravity support and conditional integral protection.
+- Use the IMU quaternion/gyro and all twelve joint positions and velocities to update the 12-state Kalman filter.
+- Feed the **same corrected estimate** into the wrench law and height/roll/pitch integrator. No exact-state fallback.
+- Compare with unchanged exact-state DLQI running the observer in shadow mode, under the same cases and seeded noise.
 
-## What we learned
+The existing allocator still uses simulator geometry, contacts, joint bias and swing-leg control. This is only estimated **body feedback**, not a fully sensor-based robot controller. Nominal heading, flat scene, fixed-foot estimator model, zero command delay.
 
-For the committed ideal linear disturbance test, V3 height error was -8.08 mm and DLQI nearly eliminated it. The local observability rank is 10/12 for IMU alone and 12/12 with joints under model assumptions. Nonlinear results are not included here; the MuJoCo observer runs in shadow mode, not as the feedback source. Hardware validation remains open.
+## Run the nominal screen
 
-## Run this branch
-
-For a fresh installation, follow the [shared Ubuntu setup](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/main#1-clone-and-set-up-ubuntu). For an existing clone, save or stash any uncommitted changes before switching branches.
+Save or stash any local changes before switching. Use the [shared setup](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/main#1-clone-and-set-up-ubuntu).
 
 ```bash
 cd ~/go2-lqr-research
 git status
 git fetch origin
-git switch test/dlqi-kalman
+git switch test/kalman-feedback
 git pull --ff-only
 source .venv/bin/activate
 python3 -m unittest discover -s tests -v
-RUN="results/lqi_kalman_$(date +%Y%m%d_%H%M%S)"
-mkdir -p "$RUN"
-python3 -m experiments.lqi_kalman_linear --output "$RUN/linear"
-python3 -m experiments.lqi_kalman_study --output "$RUN/mujoco"
-# Optional viewer
-python3 -m experiments.lqi_kalman_study --show dlqi --case rear_static
+RUN="results/kalman_feedback_nominal_$(date +%Y%m%d_%H%M%S)"
+python3 -m experiments.kalman_feedback_study --stage nominal --output "$RUN"
+cat "$RUN/nominal_gate.json"
+```
+
+Four unloaded conditions × two feedback sources = eight runs. Review the gate and all failures before proceeding to the payload stage. The gate is a development screen, not a stability guarantee.
+
+Optional viewer (one 30 N lateral disturbance):
+
+```bash
+python3 -m experiments.kalman_feedback_study --show dlqi_estimated --case unloaded_left_30N
 ```
 
 ## Further reading
 
-- [Research checkpoint, equations and protocol](docs/dlqi_kalman_checkpoint.md)
-- [Committed linear results](experiments/results/2026-12-30/dlqi_kalman_linear/summary.json)
-- [Previous detailed README (historical reference)](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/45bd900d33bcc0a3f7e97125860d0da2cf3ada4c/README.md)
+- [Protocol, equations, limitations and next stage](docs/kalman_feedback.md)
 - [All research branches](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/main#research-branches)
+- [Previous DLQI checkpoint](docs/dlqi_kalman_checkpoint.md)
 
-**Scope:** MuJoCo simulation research only. No physical robot deployment or hardware safety approval.
+**Status:** simulator experiment only. Local numerical/routing tests passed; live-model results require the pinned simulator and are not yet recorded in this branch. No robot deployment or hardware approval.

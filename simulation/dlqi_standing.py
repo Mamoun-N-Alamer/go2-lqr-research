@@ -28,7 +28,10 @@ class WrenchLQI:
             inner.w0 = self.support.copy()
         if (np.all(inner.last_stance) and inner.constrained_steps == before
                 and np.array_equal(requested, torque)):
-            self.xi, capped = bounded_integral(self.xi, inner.state(), self.design.Ki, self.dt)
+            # Use the same feedback source as the wrench. Exact-state controllers
+            # without the optional hook preserve their original behavior.
+            feedback = getattr(inner, "feedback_state", inner.state)()
+            self.xi, capped = bounded_integral(self.xi, feedback, self.design.Ki, self.dt)
             self.capped_steps += int(capped)
         else:
             self.paused_steps += 1

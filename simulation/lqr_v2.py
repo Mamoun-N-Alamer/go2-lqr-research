@@ -121,11 +121,15 @@ class WrenchLQR2(WrenchLQR):
             x[:2] = (self.point() - self.feet().mean(axis=0))[:2] - self.offset
         return x
 
+    def feedback_state(self):
+        """Body feedback; the default remains the original exact simulated state."""
+        return self.state()
+
     def command(self):
         if not self.changes:
             return super().command()
         mujoco.mj_forward(self.model, self.data)
-        p, x, feet = self.point(), self.state(), self.feet()
+        p, x, feet = self.point(), self.feedback_state(), self.feet()
         wrench = self.w0 - self.K @ x
         J = contact_jacobian(self.model, self.data, feet)[:, self.vadr]
         bias = self.data.qfrc_bias[self.vadr]
