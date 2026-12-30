@@ -6,6 +6,21 @@ A collaborative mechatronics research project on **standing stabilization and di
 
 **Latest checkpoint (29 Dec 2026):** [Research handoff and Noor's tasks](docs/noor_handoff_2026-12-29.md) · [Measured experiment data](experiments/results/2026-12-29) · [Matched tuning protocol](docs/matched_dlqr_study.md) · [MuJoCo viewer demos](docs/matched_dlqr_viewer.md).
 
+## DLQI and Kalman filter checkpoint (30 Dec 2026)
+
+On branch [`test/dlqi-kalman`](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/dlqi-kalman), true 15-state discrete LQI and a linear Kalman filter extend Noor's integral-action branch. See the [interim report, protocol and 15-minute video plan](docs/dlqi_kalman_checkpoint.md). The ideal linear model has been tested; nonlinear MuJoCo screening and hardware validation are pending.
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch test/dlqi-kalman
+git pull --ff-only
+source .venv/bin/activate
+RUN="results/lqi_kalman_$(date +%Y%m%d_%H%M%S)"
+python3 -m experiments.lqi_kalman_linear --output "$RUN/linear"
+python3 -m experiments.lqi_kalman_study --output "$RUN/mujoco"
+```
+
 ## Team
 
 - [Mamoun Al Amer](https://github.com/Mamoun-N-Alamer) — simulation integration, telemetry, LQR implementation and experimental validation.
