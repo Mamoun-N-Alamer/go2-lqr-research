@@ -78,3 +78,22 @@ Compare the exact and estimated arms on the same complete trials. The raw and fi
 Pure tests verify that changing simulator truth while keeping the measurements and preceding planned wrench unchanged cannot change estimated-feedback commands or integrals; exact feedback with shadow filtering is unchanged; the estimate is causal and fresh; invalid sensor samples stop; the anti-windup rules still apply; and incomplete nominal matrices cannot pass the gate. The optional ten-step MuJoCo smoke test verifies the actual planned wrench and integral update on both arms.
 
 Then review pose traces, estimator bias, contact and slip, and control effort. Later work must establish arbitrary-heading frames, contact-aware measurement models, calibrated covariances, delay handling and sensor-based force allocation before considering supervised hardware experiments.
+
+
+## Paper and presentation figures
+
+The plotting utility is read-only with respect to the controller and raw runs. It creates a new figure directory with normalized local CSV inputs, a source manifest and exports. It refuses incomplete stages, wrong sample grids for the selected traces, missing or duplicate arms, a failed nominal gate or mismatched design/model provenance. It does not rerun simulation.
+
+| Figure | Evidence |
+|---|---|
+| 01 Height estimation | True and estimated body-reference-point vertical displacement, unloaded and rear 5 kg; pre-step simulation time |
+| 02 Pitch estimation | Raw IMU pitch, true pitch and estimated pitch with residuals, rear 5 kg |
+| 03 Matched DLQI response | Exact vs estimated feedback, 30 N left push, unloaded and centered 5 kg, both zero delay |
+| 04 Payload sensitivity | Post-settling vertical estimation RMSE versus load; final-two-second mean absolute physical base-height error |
+| 05 Research progression | Original PD and LQR V1 benchmark; optional older V3, V3+I and DLQI static-load benchmark; current exact and estimated DLQI static-load comparison |
+
+The progression panels have **different protocols and metrics**; compare bars only within a panel. The optional middle panel uses the previous local `results/lqi_kalman_*/mujoco/summary.csv` or explicit `--previous-dlqi <summary.csv>`. If absent it is omitted, not reconstructed. The first panel uses the already tracked original robustness CSV. Source paths and protocol are recorded in `figure_sources.json`; raw new results are not uploaded by the script.
+
+Observer time and physical response time are not interchangeable: observer data refer to the pre-step body reference point, response traces refer to the post-step base pose with push onset at zero. RMSE uses all post-settling samples, while late tracking error is the mean absolute physical base-height error over the final two seconds. The centered-payload RMSE plot uses zero, two and five kilograms under static conditions, not the rear or pushed cases.
+
+These figures characterize a deterministic simulation development screen with one seed, assumed sensor noise and zero command delay. They do not establish hardware performance, a statistical success rate, or superiority under untested conditions.

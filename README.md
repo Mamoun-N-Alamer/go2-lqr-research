@@ -38,6 +38,33 @@ Optional viewer (one 30 N lateral disturbance):
 python3 -m experiments.kalman_feedback_study --show dlqi_estimated --case unloaded_left_30N
 ```
 
+## Generate figures for the presentation and paper
+
+After completing both stages, run from the repository root:
+
+```bash
+cd ~/go2-lqr-research
+git fetch origin
+git switch test/kalman-feedback
+git pull --ff-only
+source .venv/bin/activate
+python3 -m pip install matplotlib
+FIGDIR="results/final_controller_figures_$(date +%Y%m%d_%H%M%S)"
+python3 -m experiments.plot_kalman_feedback --output "$FIGDIR"
+```
+
+The preparation script uses the newest saved nominal and payload folders, validates the matched trials and writes five PDF/PNG figures with the headless Matplotlib backend. It never invents missing traces. Select earlier folders explicitly with `--nominal <folder> --payload <folder>` when needed.
+
+For MATLAB R2024b, paste into the Command Window:
+
+```matlab
+cd('~/go2-lqr-research')
+addpath('matlab')
+plot_kalman_feedback_results
+```
+
+The MATLAB function reads the newest prepared `results/final_controller_figures_*` folder and creates PDF, PNG and editable FIG files under its `matlab/` subfolder. The identical Python figures are under `python/` if MATLAB graphics fail. Pass an explicit prepared folder to the MATLAB function to override the default. To prepare MATLAB data without installing Matplotlib, add `--prepare-only` to the Python command. See the [figure methodology](docs/kalman_feedback.md#paper-and-presentation-figures).
+
 ## Further reading
 
 - [Protocol, equations, limitations and next stage](docs/kalman_feedback.md)
