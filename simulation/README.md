@@ -1,5 +1,21 @@
 # Simulation
 
+## Standalone controller entry points
+
+Stop upstream DDS simulation and keep the physical robot disconnected. These custom controllers use direct MuJoCo Python simulation.
+
+| File | What it does |
+| --- | --- |
+| [pd_standing.py](pd_standing.py) · [push_test.py](push_test.py) | Joint PD and common push/payload/delay bench. |
+| [lqr_standing.py](lqr_standing.py) · [lqr_v2.py](lqr_v2.py) | Body-wrench V1 and contact-aware V2/V3. |
+| [integral_action.py](integral_action.py) · [dlqi_standing.py](dlqi_standing.py) | Separate integral and augmented DLQI paths. |
+| [standing_observer.py](standing_observer.py) · [kalman_feedback.py](kalman_feedback.py) | Shadow observer and estimated-body feedback integration respectively. |
+| [lqr_compare.py](lqr_compare.py) · [lqr_robustness.py](lqr_robustness.py) · [export_response.py](export_response.py) | Comparison, robustness and trace export. |
+
+Use the [main recording guide](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/main/docs/demo_guide.md) to select the proper branch and run each historical demo. For the current experiment, use [the branch README](../README.md).
+
+## Optional SDK2 telemetry (historical foundation)
+
 Custom simulation scripts, read-only state logging, test scenarios and integration adapters. Keep the upstream Unitree checkout separate and use DDS domain 1 / loopback for simulation.
 
 ## Milestone 1: verify Go2 telemetry

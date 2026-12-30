@@ -25,3 +25,6 @@ dist/
 
 # Local raw logs; commit documented summaries and approved small datasets
 experiments/raw/
+
+# Local generated experiment outputs; curated approved evidence remains in experiments/results/
+/results/

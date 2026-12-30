@@ -1,5 +1,22 @@
 # Controllers
 
+[Theory, equations and controller comparison](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/main/CONTROLLERS.md) · [Simulation demos](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/main/docs/demo_guide.md)
+
+## Implementation map
+
+| File | Role |
+| --- | --- |
+| [joint_pd.py](joint_pd.py) | Joint PD baseline and nominal feedforward support. |
+| [wrench_lqr.py](wrench_lqr.py) | Discrete LQR synthesis and constrained body-wrench force allocation. |
+| [body_pd.py](body_pd.py), [body_pd_poles.py](body_pd_poles.py) | Matched and independently designed body PD. |
+| [dlqr_tuning.py](dlqr_tuning.py) | Declared matched DLQR candidate search. |
+| [relative_velocity.py](relative_velocity.py), [qp_diagnostics.py](qp_diagnostics.py) | Reference-velocity ablation and allocation diagnostics. |
+| [dlqi.py](dlqi.py) | Augmented 15-state discrete Riccati design. |
+| [standing_kalman.py](standing_kalman.py) | Model-based Kalman prediction and correction. |
+| [estimated_feedback.py](estimated_feedback.py) | Estimated-state feedback and integration. |
+
+The actuator-facing MuJoCo implementations live in [simulation/](../simulation/), not here. The estimator changes the high-level body feedback; the allocator still uses simulator information. No controller is approved for hardware.
+
 ## Joint-PD standing baseline (simulation prototype)
 
 The standalone MuJoCo experiment uses the constant joint reference from the Go2 model's `home` keyframe. It starts with those joint angles and the feet just touching the floor (base height 0.28837 m), because the unmodified keyframe places the feet 18 mm below it. It applies the independent joint control law with a zero velocity reference:
