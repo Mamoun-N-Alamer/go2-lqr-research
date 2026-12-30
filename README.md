@@ -72,6 +72,7 @@ Follow that branch's README for its specific experiments. Standalone simulation 
 
 ## Project documents
 
+- [Controller reference: equations, gain design and experimental findings](CONTROLLERS.md)
 - [Setup guide](docs/setup.md)
 - [Original research roadmap](docs/roadmap.md)
 - [Contributing](CONTRIBUTING.md)
