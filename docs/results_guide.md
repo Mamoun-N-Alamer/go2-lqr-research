@@ -24,6 +24,27 @@ This page is a directory of **already committed** evidence. It intentionally doe
 
 The historical scene may contain obstacles, so old strong-push limits are not verified flat-floor bounds. A small number of predetermined runs is not a statistical reliability study.
 
+## Integral-action experiment — Noor Habash
+
+This summary incorporates Noor's [original results report](https://github.com/Mamoun-N-Alamer/go2-lqr-research/blob/ebdbf968453f7593b923fb95a706cf72ab2e13a3/experiments/results/noor/integral_action/README.md), committed on the integral-action branch. The data and figures remain in their original archive. Simulation only.
+
+One integral term on height, roll and pitch was added to two finished controllers. Their gains did not change. Body PD with this term is body PID; V3 with this term is not LQI, because the Riccati equation was not solved again.
+
+**Official test: 63 conditions, 252 runs.**
+
+| 8 load cases | Largest height error | Largest tilt | Stood |
+|---|---:|---:|---:|
+| V3 LQR | 17.1 mm | 5.95° | 6/8 |
+| V3 + integral | 0.09 mm | 0.12° | 8/8 |
+| Body PD | 11.3 mm | 3.80° | 8/8 |
+| Body PID | 0.03 mm | 0.04° | 8/8 |
+
+All four versions stood in the same 52 of 55 push conditions. In five of the six groups no run fell, so this test does not establish performance near the stability limit.
+
+The separate follow-up with stronger pushes (44 conditions, 176 runs) was selected after the official test: V3 stood in 17/44 with and without integral action; body PD stood in 19/44 without and 17/44 with integral action. These deterministic counts are not probabilities and the follow-up does not amend the original verdict. The controllers read exact simulated body states and contacts.
+
+For the full protocol, figures, limits and data, see [the original archived evidence](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/ebdbf968453f7593b923fb95a706cf72ab2e13a3/experiments/results/noor/integral_action). The later frozen-before-step-2 material is indexed in the [current integral-action archive](https://github.com/Mamoun-N-Alamer/go2-lqr-research/tree/test/integral-action/experiments/results/noor/integral_action).
+
 ## How to read a result
 
 | Quantity | Meaning |
