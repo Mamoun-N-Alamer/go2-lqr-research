@@ -1,6 +1,13 @@
 # Go2 standing-control research
 
-**Mamoun Al Amer** ([GitHub](https://github.com/Mamoun-N-Alamer)) and **Noor Habash** ([GitHub](https://github.com/nhabash4)) · German Jordanian University
+**Research authors · German Jordanian University**
+
+| Author | GitHub |
+| --- | --- |
+| Mamoun Al Amer | [@Mamoun-N-Alamer](https://github.com/Mamoun-N-Alamer) |
+| Noor Habash | [@nhabash4](https://github.com/nhabash4) |
+
+Both are research co-authors and project collaborators. For citation details, see [CITATION.cff](CITATION.cff).
 
 Model-based standing control of the Unitree Go2 quadruped in MuJoCo. Our goal is to recover upright posture and body height after pushes and unknown loads, not to return to an arbitrary point on the floor.
 

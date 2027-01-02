@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this research software, please cite both authors."
+title: "Go2 standing-control research"
+type: software
+authors:
+  - given-names: "Mamoun"
+    family-names: "Al Amer"
+    affiliation: "German Jordanian University"
+  - given-names: "Noor"
+    family-names: "Habash"
+    affiliation: "German Jordanian University"
+repository-code: "https://github.com/Mamoun-N-Alamer/go2-lqr-research"
+url: "https://github.com/Mamoun-N-Alamer/go2-lqr-research"
